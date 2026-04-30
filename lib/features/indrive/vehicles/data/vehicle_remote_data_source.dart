@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../../../core/network/api_client.dart';
 import 'vehicle_model.dart';
 
@@ -28,11 +30,10 @@ class VehicleRemoteDataSource {
   }
 
   Future<void> updateVehicle(VehicleModel vehicle) async {
+
     await apiClient.dio.put(
       '/indrive/Vehicles/update-vehicle/${vehicle.id}',
-        data: {
-          'updateVehicleDto': vehicle.toUpdateJson(),
-        }
+        data:  vehicle.toUpdateJson(),
     );
   }
 
