@@ -5,7 +5,10 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/auth/role_access.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/auth_controller.dart';
+import '../../../indrive/drivers/presentation/drivers_page.dart';
 import '../../../indrive/vehicles/presentation/vehicles_page.dart';
+import '../../../users_departments/departments/presentation/departments_page.dart';
+import '../../../users_departments/users/presentation/users_page.dart';
 import 'sidebar_menu_item.dart';
 
 class Sidebar extends StatelessWidget {
@@ -53,14 +56,42 @@ class Sidebar extends StatelessWidget {
           ),
 
           if (RoleAccess.canAccessUsers(user))
-            const SidebarMenuItem(
+            SidebarMenuItem(
               title: 'Users & Departments',
               icon: LucideIcons.users,
               children: [
-                SidebarChildItem(title: 'Users'),
-                SidebarChildItem(title: 'Departments'),
-                SidebarChildItem(title: 'Roles')]
-                // 'Users', 'Departments', 'Roles'],
+                SidebarChildItem(
+                  title: 'Reports',
+                  icon: LucideIcons.barChart3,
+                  onTap: () {},
+                ),
+                SidebarChildItem(
+                  title: 'Users',
+                  icon: LucideIcons.user,
+                  // selected: true,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const UsersPage(),
+                      ),
+                    );
+                  },
+                ),
+                SidebarChildItem(
+                  title: 'Departments',
+                  icon: LucideIcons.building2,
+                  // selected: true,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const DepartmentsPage(),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
 
           if (RoleAccess.canAccessInDrive(user))
@@ -76,7 +107,18 @@ class Sidebar extends StatelessWidget {
                     ),
                   );
                 },),
-                const SidebarChildItem(title: 'Drivers'),
+                SidebarChildItem(
+                  title: 'Drivers',
+                  icon: LucideIcons.users,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const DriversPage(),
+                      ),
+                    );
+                  },
+                ),
                 const SidebarChildItem(title: 'Trips')]
                 // 'Vehicles', 'Drivers', 'Trips'],
             ),

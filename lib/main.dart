@@ -14,6 +14,9 @@ Future<void> main() async {
 
   await Hive.initFlutter();
   await Hive.openBox('vehicles_box');
+  await Hive.openBox('departments_box');
+  await Hive.openBox('users_box');
+  await Hive.openBox('drivers_box');
 
   final authController = AuthController();
   await authController.init();
