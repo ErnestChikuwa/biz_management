@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/auth/role_access.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/auth_controller.dart';
+import '../../../indrive/cashups/presentation/cashups_page.dart';
 import '../../../indrive/drivers/presentation/drivers_page.dart';
 import '../../../indrive/vehicles/presentation/vehicles_page.dart';
 import '../../../users_departments/departments/presentation/departments_page.dart';
@@ -190,10 +191,17 @@ class _SidebarState extends State<Sidebar> {
                           },
                         ),
                         SidebarChildItem(
-                          keyName: 'trips',
-                          title: 'Trips',
-                          icon: LucideIcons.router,
-                          onTap: () {},
+                          keyName: 'cashups',
+                          title: 'Cash Ups',
+                          icon: LucideIcons.dollarSign,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const CashUpsPage(),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),
