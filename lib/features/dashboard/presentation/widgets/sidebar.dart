@@ -1,6 +1,8 @@
+import 'package:biz_management/features/dashboard/presentation/widgets/sidebar_menu_item.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../core/auth/role_access.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -9,10 +11,44 @@ import '../../../indrive/drivers/presentation/drivers_page.dart';
 import '../../../indrive/vehicles/presentation/vehicles_page.dart';
 import '../../../users_departments/departments/presentation/departments_page.dart';
 import '../../../users_departments/users/presentation/users_page.dart';
-import 'sidebar_menu_item.dart';
 
-class Sidebar extends StatelessWidget {
+class Sidebar extends StatefulWidget {
   const Sidebar({super.key});
+
+  @override
+  State<Sidebar> createState() => _SidebarState();
+}
+
+class _SidebarState extends State<Sidebar> {
+  String? openedMenuKey;
+  String selectedItemKey = 'dashboard';
+
+  void _openMenu(String key) {
+    setState(() {
+      openedMenuKey = openedMenuKey == key ? null : key;
+    });
+  }
+
+  void _selectChild({
+    required String parentKey,
+    required SidebarChildItem child,
+  }) {
+    setState(() {
+      openedMenuKey = parentKey;
+      selectedItemKey = child.keyName;
+    });
+
+    child.onTap?.call();
+  }
+
+  void _selectSingle(String key, VoidCallback? onTap) {
+    setState(() {
+      openedMenuKey = null;
+      selectedItemKey = key;
+    });
+
+    onTap?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,145 +83,267 @@ class Sidebar extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
 
-          const SidebarMenuItem(
-            title: 'Dashboard',
-            icon: LucideIcons.layoutDashboard,
-            selected: true,
-          ),
-
-          if (RoleAccess.canAccessUsers(user))
-            SidebarMenuItem(
-              title: 'Users & Departments',
-              icon: LucideIcons.users,
-              children: [
-                SidebarChildItem(
-                  title: 'Reports',
-                  icon: LucideIcons.barChart3,
-                  onTap: () {},
-                ),
-                SidebarChildItem(
-                  title: 'Users',
-                  icon: LucideIcons.user,
-                  // selected: true,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const UsersPage(),
-                      ),
-                    );
-                  },
-                ),
-                SidebarChildItem(
-                  title: 'Departments',
-                  icon: LucideIcons.building2,
-                  // selected: true,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const DepartmentsPage(),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-
-          if (RoleAccess.canAccessInDrive(user))
-            SidebarMenuItem(
-              title: 'InDrive',
-              icon: LucideIcons.car,
-              children: [
-                SidebarChildItem(title: 'Vehicles', onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const VehiclesPage(),
-                    ),
-                  );
-                },),
-                SidebarChildItem(
-                  title: 'Drivers',
-                  icon: LucideIcons.users,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const DriversPage(),
-                      ),
-                    );
-                  },
-                ),
-                const SidebarChildItem(title: 'Trips')]
-                // 'Vehicles', 'Drivers', 'Trips'],
-            ),
-
-
-
-          if (RoleAccess.canAccessFinancial(user))
-            const SidebarMenuItem(
-              title: 'Financial',
-              icon: LucideIcons.trendingUp,
-              children: [
-                SidebarChildItem(title: 'Income'),
-                SidebarChildItem(title: 'Expenses'),
-                SidebarChildItem(title: 'Reports')
-              ]
-            ),
-
-          if (RoleAccess.canAccessCalendar(user))
-            const SidebarMenuItem(
-              title: 'Calendar',
-              icon: LucideIcons.calendarDays,
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
                 children: [
-                  SidebarChildItem(title: 'Events'),
-                  SidebarChildItem(title: 'Reminders'),
-                ]
-            ),
+                  SidebarMenuItem(
+                    keyName: 'dashboard',
+                    title: 'Dashboard',
+                    icon: LucideIcons.layoutDashboard,
+                    selected: selectedItemKey == 'dashboard',
+                    onTap: () {
+                      _selectSingle('dashboard', () {
+                        Navigator.popUntil(context, (route) => route.isFirst);
+                      });
+                    },
+                  ),
 
-          if (RoleAccess.canAccessButchery(user))
-            const SidebarMenuItem(
-              title: 'Butchery',
-              icon: LucideIcons.shoppingCart,
-              children: [
-                SidebarChildItem(title: 'Products'),
-                SidebarChildItem(title: 'Sales'),
-                SidebarChildItem(title: 'Stock')
-              ]
-            ),
+                  if (RoleAccess.canAccessUsers(user))
+                    SidebarMenuItem(
+                      keyName: 'users_departments',
+                      title: 'Users & Departments',
+                      icon: LucideIcons.users,
+                      expanded: openedMenuKey == 'users_departments',
+                      selectedChildKey: selectedItemKey,
+                      onTap: () => _openMenu('users_departments'),
+                      onChildTap: (child) => _selectChild(
+                        parentKey: 'users_departments',
+                        child: child,
+                      ),
+                      children: [
+                        SidebarChildItem(
+                          keyName: 'user_reports',
+                          title: 'Reports',
+                          icon: LucideIcons.barChart3,
+                          onTap: () {},
+                        ),
+                        SidebarChildItem(
+                          keyName: 'users',
+                          title: 'Users',
+                          icon: LucideIcons.user,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const UsersPage(),
+                              ),
+                            );
+                          },
+                        ),
+                        SidebarChildItem(
+                          keyName: 'departments',
+                          title: 'Departments',
+                          icon: LucideIcons.building2,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const DepartmentsPage(),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
 
-          if (RoleAccess.canAccessRealEstate(user))
-            const SidebarMenuItem(
-              title: 'Real Estate',
-              icon: LucideIcons.home,
-              children: [
-                SidebarChildItem(title: 'Properties'),
-                SidebarChildItem(title: 'Tenants'),
-                SidebarChildItem(title: 'Payments')
-              ]
-            ),
+                  if (RoleAccess.canAccessInDrive(user))
+                    SidebarMenuItem(
+                      keyName: 'indrive',
+                      title: 'InDrive',
+                      icon: LucideIcons.car,
+                      expanded: openedMenuKey == 'indrive',
+                      selectedChildKey: selectedItemKey,
+                      onTap: () => _openMenu('indrive'),
+                      onChildTap: (child) => _selectChild(
+                        parentKey: 'indrive',
+                        child: child,
+                      ),
+                      children: [
+                        SidebarChildItem(
+                          keyName: 'vehicles',
+                          title: 'Vehicles',
+                          icon: LucideIcons.car,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const VehiclesPage(),
+                              ),
+                            );
+                          },
+                        ),
+                        SidebarChildItem(
+                          keyName: 'drivers',
+                          title: 'Drivers',
+                          icon: LucideIcons.users,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const DriversPage(),
+                              ),
+                            );
+                          },
+                        ),
+                        SidebarChildItem(
+                          keyName: 'trips',
+                          title: 'Trips',
+                          icon: LucideIcons.router,
+                          onTap: () {},
+                        ),
+                      ],
+                    ),
 
-          const Spacer(),
+                  if (RoleAccess.canAccessFinancial(user))
+                    SidebarMenuItem(
+                      keyName: 'financial',
+                      title: 'Financial',
+                      icon: LucideIcons.trendingUp,
+                      expanded: openedMenuKey == 'financial',
+                      selectedChildKey: selectedItemKey,
+                      onTap: () => _openMenu('financial'),
+                      onChildTap: (child) => _selectChild(
+                        parentKey: 'financial',
+                        child: child,
+                      ),
+                      children: const [
+                        SidebarChildItem(
+                          keyName: 'income',
+                          title: 'Income',
+                          icon: LucideIcons.dollarSign,
+                        ),
+                        SidebarChildItem(
+                          keyName: 'expenses',
+                          title: 'Expenses',
+                          icon: LucideIcons.receipt,
+                        ),
+                        SidebarChildItem(
+                          keyName: 'financial_reports',
+                          title: 'Reports',
+                          icon: LucideIcons.barChart3,
+                        ),
+                      ],
+                    ),
 
-          ListTile(
-            leading: const Icon(
-              LucideIcons.logOut,
-              color: Colors.white70,
-            ),
-            title: const Text(
-              'Logout',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
+                  if (RoleAccess.canAccessCalendar(user))
+                    SidebarMenuItem(
+                      keyName: 'calendar',
+                      title: 'Calendar',
+                      icon: LucideIcons.calendarDays,
+                      expanded: openedMenuKey == 'calendar',
+                      selectedChildKey: selectedItemKey,
+                      onTap: () => _openMenu('calendar'),
+                      onChildTap: (child) => _selectChild(
+                        parentKey: 'calendar',
+                        child: child,
+                      ),
+                      children: const [
+                        SidebarChildItem(
+                          keyName: 'events',
+                          title: 'Events',
+                          icon: LucideIcons.calendar,
+                        ),
+                        SidebarChildItem(
+                          keyName: 'reminders',
+                          title: 'Reminders',
+                          icon: LucideIcons.bell,
+                        ),
+                      ],
+                    ),
+
+                  if (RoleAccess.canAccessButchery(user))
+                    SidebarMenuItem(
+                      keyName: 'butchery',
+                      title: 'Butchery',
+                      icon: LucideIcons.shoppingCart,
+                      expanded: openedMenuKey == 'butchery',
+                      selectedChildKey: selectedItemKey,
+                      onTap: () => _openMenu('butchery'),
+                      onChildTap: (child) => _selectChild(
+                        parentKey: 'butchery',
+                        child: child,
+                      ),
+                      children: const [
+                        SidebarChildItem(
+                          keyName: 'products',
+                          title: 'Products',
+                          icon: LucideIcons.package,
+                        ),
+                        SidebarChildItem(
+                          keyName: 'sales',
+                          title: 'Sales',
+                          icon: LucideIcons.shoppingBag,
+                        ),
+                        SidebarChildItem(
+                          keyName: 'stock',
+                          title: 'Stock',
+                          icon: LucideIcons.box,
+                        ),
+                      ],
+                    ),
+
+                  if (RoleAccess.canAccessRealEstate(user))
+                    SidebarMenuItem(
+                      keyName: 'real_estate',
+                      title: 'Real Estate',
+                      icon: LucideIcons.home,
+                      expanded: openedMenuKey == 'real_estate',
+                      selectedChildKey: selectedItemKey,
+                      onTap: () => _openMenu('real_estate'),
+                      onChildTap: (child) => _selectChild(
+                        parentKey: 'real_estate',
+                        child: child,
+                      ),
+                      children: const [
+                        SidebarChildItem(
+                          keyName: 'properties',
+                          title: 'Properties',
+                          icon: LucideIcons.home,
+                        ),
+                        SidebarChildItem(
+                          keyName: 'tenants',
+                          title: 'Tenants',
+                          icon: LucideIcons.users,
+                        ),
+                        SidebarChildItem(
+                          keyName: 'payments',
+                          title: 'Payments',
+                          icon: LucideIcons.wallet,
+                        ),
+                      ],
+                    ),
+                ],
               ),
             ),
-            onTap: () => context.read<AuthController>().logout(),
           ),
 
-          const SizedBox(height: 16),
+          Container(
+            decoration: const BoxDecoration(
+              border: Border(
+                top: BorderSide(color: Color(0x22FFFFFF)),
+              ),
+            ),
+            child: ListTile(
+              leading: const Icon(
+                LucideIcons.logOut,
+                color: Colors.white70,
+              ),
+              title: const Text(
+                'Logout',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              onTap: () => context.read<AuthController>().logout(),
+            ),
+          ),
+
+          const SizedBox(height: 10),
         ],
       ),
     );

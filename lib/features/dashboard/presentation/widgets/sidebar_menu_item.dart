@@ -1,45 +1,48 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 
-
 class SidebarChildItem {
+  final String keyName;
   final String title;
   final IconData? icon;
   final VoidCallback? onTap;
-  final bool selected;
 
   const SidebarChildItem({
+    required this.keyName,
     required this.title,
     this.icon,
     this.onTap,
-    this.selected = false,
   });
 }
 
-class SidebarMenuItem extends StatefulWidget {
+class SidebarMenuItem extends StatelessWidget {
+  final String keyName;
   final String title;
   final IconData icon;
   final bool selected;
+  final bool expanded;
   final List<SidebarChildItem> children;
+  final String? selectedChildKey;
+  final VoidCallback? onTap;
+  final ValueChanged<SidebarChildItem>? onChildTap;
 
   const SidebarMenuItem({
     super.key,
+    required this.keyName,
     required this.title,
     required this.icon,
     this.selected = false,
+    this.expanded = false,
     this.children = const [],
+    this.selectedChildKey,
+    this.onTap,
+    this.onChildTap,
   });
 
   @override
-  State<SidebarMenuItem> createState() => _SidebarMenuItemState();
-}
-
-class _SidebarMenuItemState extends State<SidebarMenuItem> {
-  bool expanded = false;
-
-  @override
   Widget build(BuildContext context) {
-    final hasChildren = widget.children.isNotEmpty;
+    final hasChildren = children.isNotEmpty;
+    final menuSelected = selected || expanded;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -47,17 +50,13 @@ class _SidebarMenuItemState extends State<SidebarMenuItem> {
         children: [
           InkWell(
             borderRadius: BorderRadius.circular(14),
-            onTap: () {
-              if (hasChildren) {
-                setState(() => expanded = !expanded);
-              }
-            },
+            onTap: onTap,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               decoration: BoxDecoration(
-                color: widget.selected
-                    ? Colors.white.withValues(alpha: .14)
+                color: menuSelected
+                    ? Colors.white.withOpacity(.14)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -67,24 +66,24 @@ class _SidebarMenuItemState extends State<SidebarMenuItem> {
                     height: 42,
                     width: 42,
                     decoration: BoxDecoration(
-                      color: widget.selected
+                      color: menuSelected
                           ? AppColors.yellow
                           : Colors.white.withValues(alpha: .10),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
-                      widget.icon,
-                      color: widget.selected ? AppColors.navy : Colors.white70,
+                      icon,
+                      color: menuSelected ? AppColors.navy : Colors.white70,
                       size: 20,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      widget.title,
+                      title,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
@@ -105,24 +104,54 @@ class _SidebarMenuItemState extends State<SidebarMenuItem> {
           AnimatedCrossFade(
             firstChild: const SizedBox.shrink(),
             secondChild: Padding(
-              padding: const EdgeInsets.only(left: 58, top: 6),
+              padding: const EdgeInsets.only(left: 58, top: 8),
               child: Column(
-                children: widget.children.map((item) {
+                children: children.map((child) {
+                  final childSelected = child.keyName == selectedChildKey;
+
                   return InkWell(
-                    onTap: item.onTap, // Triggers the callback defined in your class
-                    borderRadius: BorderRadius.circular(8), // Optional: rounds the ripple corners
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                        child: Text(
-                          item.title,
-                          style: TextStyle(
-                            // Highlight text if selected
-                            color: item.selected ? Colors.white : Colors.white70,
-                            fontWeight: item.selected ? FontWeight.bold : FontWeight.w500,
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => onChildTap?.call(child),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: childSelected
+                            ? AppColors.yellow.withValues(alpha: .20)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          if (child.icon != null) ...[
+                            Icon(
+                              child.icon,
+                              size: 18,
+                              color: childSelected
+                                  ? AppColors.yellow
+                                  : Colors.white70,
+                            ),
+                            const SizedBox(width: 10),
+                          ],
+                          Expanded(
+                            child: Text(
+                              child.title,
+                              style: TextStyle(
+                                color: childSelected
+                                    ? AppColors.yellow
+                                    : Colors.white70,
+                                fontWeight: childSelected
+                                    ? FontWeight.w900
+                                    : FontWeight.w600,
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   );
