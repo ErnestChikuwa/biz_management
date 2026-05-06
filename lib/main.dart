@@ -18,6 +18,13 @@ Future<void> main() async {
   await Hive.openBox('users_box');
   await Hive.openBox('drivers_box');
   await Hive.openBox('cashups_box');
+  await Hive.openBox('products_box');
+  await Hive.openBox('social_events_box');
+  await Hive.openBox('income_events_box');
+  await Hive.openBox('expense_events_box');
+  await Hive.openBox('real_estate_assets_box');
+  await Hive.openBox('real_estate_tenants_box');
+  await Hive.openBox('rental_payments_box');
 
   final authController = AuthController();
   await authController.init();

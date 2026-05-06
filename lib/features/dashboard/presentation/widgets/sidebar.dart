@@ -7,9 +7,16 @@ import 'package:provider/provider.dart';
 import '../../../../core/auth/role_access.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/auth_controller.dart';
+import '../../../butchery/products/presentation/products_page.dart';
+import '../../../calendar/expense_events/presentation/expense_events_page.dart';
+import '../../../calendar/income_events/presentation/income_events_page.dart';
+import '../../../calendar/social_events/presentation/social_events_page.dart';
 import '../../../indrive/cashups/presentation/cashups_page.dart';
 import '../../../indrive/drivers/presentation/drivers_page.dart';
 import '../../../indrive/vehicles/presentation/vehicles_page.dart';
+import '../../../real_estate/assets/presentation/assets_page.dart';
+import '../../../real_estate/rental_collection/presentation/rental_collection_page.dart';
+import '../../../real_estate/tenants/presentation/tenants_page.dart';
 import '../../../users_departments/departments/presentation/departments_page.dart';
 import '../../../users_departments/users/presentation/users_page.dart';
 
@@ -66,11 +73,7 @@ class _SidebarState extends State<Sidebar> {
             padding: EdgeInsets.symmetric(horizontal: 22),
             child: Row(
               children: [
-                Icon(
-                  LucideIcons.building2,
-                  color: AppColors.yellow,
-                  size: 34,
-                ),
+                Icon(LucideIcons.building2, color: AppColors.yellow, size: 34),
                 SizedBox(width: 12),
                 Text(
                   'BizManager',
@@ -159,10 +162,8 @@ class _SidebarState extends State<Sidebar> {
                       expanded: openedMenuKey == 'indrive',
                       selectedChildKey: selectedItemKey,
                       onTap: () => _openMenu('indrive'),
-                      onChildTap: (child) => _selectChild(
-                        parentKey: 'indrive',
-                        child: child,
-                      ),
+                      onChildTap: (child) =>
+                          _selectChild(parentKey: 'indrive', child: child),
                       children: [
                         SidebarChildItem(
                           keyName: 'vehicles',
@@ -214,10 +215,8 @@ class _SidebarState extends State<Sidebar> {
                       expanded: openedMenuKey == 'financial',
                       selectedChildKey: selectedItemKey,
                       onTap: () => _openMenu('financial'),
-                      onChildTap: (child) => _selectChild(
-                        parentKey: 'financial',
-                        child: child,
-                      ),
+                      onChildTap: (child) =>
+                          _selectChild(parentKey: 'financial', child: child),
                       children: const [
                         SidebarChildItem(
                           keyName: 'income',
@@ -245,20 +244,47 @@ class _SidebarState extends State<Sidebar> {
                       expanded: openedMenuKey == 'calendar',
                       selectedChildKey: selectedItemKey,
                       onTap: () => _openMenu('calendar'),
-                      onChildTap: (child) => _selectChild(
-                        parentKey: 'calendar',
-                        child: child,
-                      ),
-                      children: const [
+                      onChildTap: (child) =>
+                          _selectChild(parentKey: 'calendar', child: child),
+                      children: [
                         SidebarChildItem(
-                          keyName: 'events',
-                          title: 'Events',
-                          icon: LucideIcons.calendar,
+                          keyName: 'social_events',
+                          title: 'Social Events',
+                          icon: LucideIcons.calendarDays,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const SocialEventsPage(),
+                              ),
+                            );
+                          },
                         ),
                         SidebarChildItem(
-                          keyName: 'reminders',
-                          title: 'Reminders',
-                          icon: LucideIcons.bell,
+                          keyName: 'expense_events',
+                          title: 'Expense Events',
+                          icon: LucideIcons.dollarSign,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ExpenseEventsPage(),
+                              ),
+                            );
+                          },
+                        ),
+                        SidebarChildItem(
+                          keyName: 'income_events',
+                          title: 'Income Events',
+                          icon: LucideIcons.trendingUp,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const IncomeEventsPage(),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -271,22 +297,28 @@ class _SidebarState extends State<Sidebar> {
                       expanded: openedMenuKey == 'butchery',
                       selectedChildKey: selectedItemKey,
                       onTap: () => _openMenu('butchery'),
-                      onChildTap: (child) => _selectChild(
-                        parentKey: 'butchery',
-                        child: child,
-                      ),
-                      children: const [
+                      onChildTap: (child) =>
+                          _selectChild(parentKey: 'butchery', child: child),
+                      children: [
                         SidebarChildItem(
                           keyName: 'products',
                           title: 'Products',
-                          icon: LucideIcons.package,
+                          icon: LucideIcons.box,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ProductsPage(),
+                              ),
+                            );
+                          },
                         ),
-                        SidebarChildItem(
+                        const SidebarChildItem(
                           keyName: 'sales',
                           title: 'Sales',
                           icon: LucideIcons.shoppingBag,
                         ),
-                        SidebarChildItem(
+                        const SidebarChildItem(
                           keyName: 'stock',
                           title: 'Stock',
                           icon: LucideIcons.box,
@@ -302,25 +334,47 @@ class _SidebarState extends State<Sidebar> {
                       expanded: openedMenuKey == 'real_estate',
                       selectedChildKey: selectedItemKey,
                       onTap: () => _openMenu('real_estate'),
-                      onChildTap: (child) => _selectChild(
-                        parentKey: 'real_estate',
-                        child: child,
-                      ),
-                      children: const [
+                      onChildTap: (child) =>
+                          _selectChild(parentKey: 'real_estate', child: child),
+                      children: [
                         SidebarChildItem(
-                          keyName: 'properties',
-                          title: 'Properties',
-                          icon: LucideIcons.home,
+                          keyName: 'real_estate_assets',
+                          title: 'Assets',
+                          icon: LucideIcons.building2,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const AssetsPage(),
+                              ),
+                            );
+                          },
                         ),
                         SidebarChildItem(
-                          keyName: 'tenants',
+                          keyName: 'real_estate_tenants',
                           title: 'Tenants',
-                          icon: LucideIcons.users,
+                          icon: LucideIcons.userCircle,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const TenantsPage(),
+                              ),
+                            );
+                          },
                         ),
                         SidebarChildItem(
-                          keyName: 'payments',
-                          title: 'Payments',
-                          icon: LucideIcons.wallet,
+                          keyName: 'rental_collection',
+                          title: 'Rental Collection',
+                          icon: LucideIcons.dollarSign,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const RentalCollectionPage(),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -331,15 +385,10 @@ class _SidebarState extends State<Sidebar> {
 
           Container(
             decoration: const BoxDecoration(
-              border: Border(
-                top: BorderSide(color: Color(0x22FFFFFF)),
-              ),
+              border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
             ),
             child: ListTile(
-              leading: const Icon(
-                LucideIcons.logOut,
-                color: Colors.white70,
-              ),
+              leading: const Icon(LucideIcons.logOut, color: Colors.white70),
               title: const Text(
                 'Logout',
                 style: TextStyle(
