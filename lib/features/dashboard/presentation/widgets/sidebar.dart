@@ -1,5 +1,4 @@
 import 'package:biz_management/features/dashboard/presentation/widgets/sidebar_menu_item.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -17,6 +16,7 @@ import '../../../indrive/vehicles/presentation/vehicles_page.dart';
 import '../../../real_estate/assets/presentation/assets_page.dart';
 import '../../../real_estate/rental_collection/presentation/rental_collection_page.dart';
 import '../../../real_estate/tenants/presentation/tenants_page.dart';
+import '../../../reports_page.dart';
 import '../../../users_departments/departments/presentation/departments_page.dart';
 import '../../../users_departments/users/presentation/users_page.dart';
 
@@ -123,7 +123,16 @@ class _SidebarState extends State<Sidebar> {
                           keyName: 'user_reports',
                           title: 'Reports',
                           icon: LucideIcons.barChart3,
-                          onTap: () {},
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ReportsPage(
+                                  module: ReportModules.usersDepartments,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                         SidebarChildItem(
                           keyName: 'users',
@@ -165,6 +174,21 @@ class _SidebarState extends State<Sidebar> {
                       onChildTap: (child) =>
                           _selectChild(parentKey: 'indrive', child: child),
                       children: [
+                        SidebarChildItem(
+                          keyName: 'indrive_reports',
+                          title: 'Reports',
+                          icon: LucideIcons.barChart3,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ReportsPage(
+                                  module: ReportModules.inDrive,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                         SidebarChildItem(
                           keyName: 'vehicles',
                           title: 'Vehicles',
@@ -217,13 +241,13 @@ class _SidebarState extends State<Sidebar> {
                       onTap: () => _openMenu('financial'),
                       onChildTap: (child) =>
                           _selectChild(parentKey: 'financial', child: child),
-                      children: const [
-                        SidebarChildItem(
+                      children: [
+                        const SidebarChildItem(
                           keyName: 'income',
                           title: 'Income',
                           icon: LucideIcons.dollarSign,
                         ),
-                        SidebarChildItem(
+                        const SidebarChildItem(
                           keyName: 'expenses',
                           title: 'Expenses',
                           icon: LucideIcons.receipt,
@@ -232,6 +256,16 @@ class _SidebarState extends State<Sidebar> {
                           keyName: 'financial_reports',
                           title: 'Reports',
                           icon: LucideIcons.barChart3,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ReportsPage(
+                                  module: ReportModules.financial,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -286,6 +320,21 @@ class _SidebarState extends State<Sidebar> {
                             );
                           },
                         ),
+                        SidebarChildItem(
+                          keyName: 'calendar_reports',
+                          title: 'Reports',
+                          icon: LucideIcons.barChart3,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ReportsPage(
+                                  module: ReportModules.calendar,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ],
                     ),
 
@@ -300,6 +349,21 @@ class _SidebarState extends State<Sidebar> {
                       onChildTap: (child) =>
                           _selectChild(parentKey: 'butchery', child: child),
                       children: [
+                        SidebarChildItem(
+                          keyName: 'butchery_reports',
+                          title: 'Reports',
+                          icon: LucideIcons.barChart3,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ReportsPage(
+                                  module: ReportModules.butchery,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                         SidebarChildItem(
                           keyName: 'products',
                           title: 'Products',
@@ -372,6 +436,21 @@ class _SidebarState extends State<Sidebar> {
                               context,
                               MaterialPageRoute(
                                 builder: (_) => const RentalCollectionPage(),
+                              ),
+                            );
+                          },
+                        ),
+                        SidebarChildItem(
+                          keyName: 'real_estate_reports',
+                          title: 'Reports',
+                          icon: LucideIcons.barChart3,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ReportsPage(
+                                  module: ReportModules.realEstate,
+                                ),
                               ),
                             );
                           },
