@@ -10,6 +10,7 @@ import '../../../butchery/products/presentation/products_page.dart';
 import '../../../calendar/expense_events/presentation/expense_events_page.dart';
 import '../../../calendar/income_events/presentation/income_events_page.dart';
 import '../../../calendar/social_events/presentation/social_events_page.dart';
+import '../../../financial/transfer_outs/presentation/transfer_outs_page.dart';
 import '../../../indrive/cashups/presentation/cashups_page.dart';
 import '../../../indrive/drivers/presentation/drivers_page.dart';
 import '../../../indrive/vehicles/presentation/vehicles_page.dart';
@@ -251,6 +252,19 @@ class _SidebarState extends State<Sidebar> {
                           keyName: 'expenses',
                           title: 'Expenses',
                           icon: LucideIcons.receipt,
+                        ),
+                        SidebarChildItem(
+                          keyName: 'transfer_outs',
+                          title: 'Transfer Outs',
+                          icon: LucideIcons.send,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const TransferOutsPage(),
+                              ),
+                            );
+                          },
                         ),
                         SidebarChildItem(
                           keyName: 'financial_reports',

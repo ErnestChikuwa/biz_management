@@ -119,9 +119,9 @@ class _TenantsViewState extends State<_TenantsView> {
   }
 
   Future<void> _run(
-      BuildContext context,
-      Future<void> Function() action,
-      ) async {
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
     try {
       await action();
 
@@ -133,16 +133,16 @@ class _TenantsViewState extends State<_TenantsView> {
     } catch (e) {
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 
   Future<void> _showTenantForm(
-      BuildContext context, [
-        TenantModel? tenant,
-      ]) async {
+    BuildContext context, [
+    TenantModel? tenant,
+  ]) async {
     final controller = context.read<TenantController>();
 
     final saved = await showModalBottomSheet<bool>(
@@ -163,9 +163,9 @@ class _TenantsViewState extends State<_TenantsView> {
   }
 
   Future<void> _showMoveTenantSheet(
-      BuildContext context,
-      TenantModel tenant,
-      ) async {
+    BuildContext context,
+    TenantModel tenant,
+  ) async {
     final controller = context.read<TenantController>();
 
     final saved = await showModalBottomSheet<bool>(
@@ -186,9 +186,9 @@ class _TenantsViewState extends State<_TenantsView> {
   }
 
   Future<void> _showHistorySheet(
-      BuildContext context,
-      TenantModel tenant,
-      ) async {
+    BuildContext context,
+    TenantModel tenant,
+  ) async {
     final controller = context.read<TenantController>();
 
     await showModalBottomSheet<void>(
@@ -204,10 +204,7 @@ class _TenantsViewState extends State<_TenantsView> {
     );
   }
 
-  Future<void> _confirmRemove(
-      BuildContext context,
-      TenantModel tenant,
-      ) async {
+  Future<void> _confirmRemove(BuildContext context, TenantModel tenant) async {
     final controller = context.read<TenantController>();
 
     final confirmed = await showDialog<bool>(
@@ -238,6 +235,7 @@ class _TenantsViewState extends State<_TenantsView> {
     await _run(context, () => controller.removeTenant(tenant.id));
   }
 }
+
 class _HeroHeader extends StatelessWidget {
   final bool refreshing;
   final VoidCallback onAdd;
@@ -343,11 +341,7 @@ class _HeroHeader extends StatelessWidget {
           if (compact) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                title,
-                const SizedBox(height: 22),
-                actions,
-              ],
+              children: [title, const SizedBox(height: 22), actions],
             );
           }
 
@@ -445,7 +439,10 @@ class _StatCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
                 Text(
                   value,
                   style: const TextStyle(
@@ -579,32 +576,33 @@ class _TenantsCard extends StatelessWidget {
               ),
             )
           else if (isMobile)
-              Column(
-                children: tenants
-                    .map(
-                      (tenant) => _MobileTenantTile(
-                    tenant: tenant,
-                    onEdit: () => onEdit(tenant),
-                    onMove: () => onMove(tenant),
-                    onHistory: () => onHistory(tenant),
-                    onRemove: () => onRemove(tenant),
-                  ),
-                )
-                    .toList(),
-              )
-            else
-              _TenantsTable(
-                tenants: tenants,
-                onEdit: onEdit,
-                onMove: onMove,
-                onHistory: onHistory,
-                onRemove: onRemove,
-              ),
+            Column(
+              children: tenants
+                  .map(
+                    (tenant) => _MobileTenantTile(
+                      tenant: tenant,
+                      onEdit: () => onEdit(tenant),
+                      onMove: () => onMove(tenant),
+                      onHistory: () => onHistory(tenant),
+                      onRemove: () => onRemove(tenant),
+                    ),
+                  )
+                  .toList(),
+            )
+          else
+            _TenantsTable(
+              tenants: tenants,
+              onEdit: onEdit,
+              onMove: onMove,
+              onHistory: onHistory,
+              onRemove: onRemove,
+            ),
         ],
       ),
     );
   }
 }
+
 class _TenantsTable extends StatelessWidget {
   final List<TenantModel> tenants;
   final ValueChanged<TenantModel> onEdit;
@@ -798,10 +796,7 @@ class _MobileTenantTile extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onRemove,
-                icon: const Icon(
-                  LucideIcons.trash2,
-                  color: AppColors.red,
-                ),
+                icon: const Icon(LucideIcons.trash2, color: AppColors.red),
               ),
             ],
           ),
@@ -814,9 +809,7 @@ class _MobileTenantTile extends StatelessWidget {
 class _TenantFormSheet extends StatefulWidget {
   final TenantModel? tenant;
 
-  const _TenantFormSheet({
-    this.tenant,
-  });
+  const _TenantFormSheet({this.tenant});
 
   @override
   State<_TenantFormSheet> createState() => _TenantFormSheetState();
@@ -836,6 +829,7 @@ class _TenantFormSheetState extends State<_TenantFormSheet> {
   late final TextEditingController emailController;
   late final TextEditingController idNumberController;
   late final TextEditingController monthlyRentController;
+  late final TextEditingController rentDueDayController;
   late final TextEditingController statusController;
 
   bool loadingAssets = true;
@@ -855,6 +849,9 @@ class _TenantFormSheetState extends State<_TenantFormSheet> {
     monthlyRentController = TextEditingController(
       text: tenant?.monthlyRent.toString() ?? '',
     );
+    rentDueDayController = TextEditingController(
+      text: tenant?.rentDueDay.toString() ?? '1',
+    );
     statusController = TextEditingController(text: tenant?.status ?? 'Active');
 
     currentHouseId = tenant?.currentHouseId;
@@ -871,6 +868,7 @@ class _TenantFormSheetState extends State<_TenantFormSheet> {
     emailController.dispose();
     idNumberController.dispose();
     monthlyRentController.dispose();
+    rentDueDayController.dispose();
     statusController.dispose();
     super.dispose();
   }
@@ -914,6 +912,7 @@ class _TenantFormSheetState extends State<_TenantFormSheet> {
       currentHouseId: currentHouseId ?? 0,
       moveInDate: moveInDate,
       monthlyRent: _toDouble(monthlyRentController),
+      rentDueDay: int.tryParse(rentDueDayController.text.trim()) ?? 1,
       status: statusController.text.trim().isEmpty
           ? 'Active'
           : statusController.text.trim(),
@@ -935,13 +934,14 @@ class _TenantFormSheetState extends State<_TenantFormSheet> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     } finally {
       if (mounted) setState(() => saving = false);
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final editing = widget.tenant != null;
@@ -961,118 +961,126 @@ class _TenantFormSheetState extends State<_TenantFormSheet> {
         child: loadingAssets
             ? const Center(child: CircularProgressIndicator())
             : Form(
-          key: formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      editing ? 'Edit Tenant' : 'Add Tenant',
-                      style: const TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
+                key: formKey,
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            editing ? 'Edit Tenant' : 'Add Tenant',
+                            style: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            icon: const Icon(LucideIcons.x),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ],
                       ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      icon: const Icon(LucideIcons.x),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                _FormField(
-                  controller: firstNameController,
-                  label: 'First Name',
-                  requiredField: true,
-                ),
-                _FormField(
-                  controller: lastNameController,
-                  label: 'Last Name',
-                  requiredField: true,
-                ),
-                _FormField(
-                  controller: phoneController,
-                  label: 'Phone',
-                  requiredField: true,
-                  keyboardType: TextInputType.phone,
-                ),
-                _FormField(
-                  controller: emailController,
-                  label: 'Email',
-                  keyboardType: TextInputType.emailAddress,
-                ),
-                _FormField(
-                  controller: idNumberController,
-                  label: 'ID Number',
-                  requiredField: true,
-                ),
-                DropdownButtonFormField<int>(
-                  value: currentHouseId,
-                  decoration: _inputDecoration('Current Asset / House'),
-                  items: assets.map((asset) {
-                    return DropdownMenuItem(
-                      value: asset.id,
-                      child: Text('${asset.assetName} • ${asset.address}'),
-                    );
-                  }).toList(),
-                  validator: (value) =>
-                  value == null ? 'Current asset is required' : null,
-                  onChanged: (value) {
-                    setState(() => currentHouseId = value);
-                  },
-                ),
-                const SizedBox(height: 14),
-                _DatePickerTile(
-                  label: 'Move In Date',
-                  date: moveInDate,
-                  onPick: (date) => setState(() => moveInDate = date),
-                ),
-                const SizedBox(height: 14),
-                _FormField(
-                  controller: monthlyRentController,
-                  label: 'Monthly Rent',
-                  requiredField: true,
-                  number: true,
-                ),
-                if (editing)
-                  _FormField(
-                    controller: statusController,
-                    label: 'Status',
-                    requiredField: true,
+                      const SizedBox(height: 20),
+                      _FormField(
+                        controller: firstNameController,
+                        label: 'First Name',
+                        requiredField: true,
+                      ),
+                      _FormField(
+                        controller: lastNameController,
+                        label: 'Last Name',
+                        requiredField: true,
+                      ),
+                      _FormField(
+                        controller: phoneController,
+                        label: 'Phone',
+                        requiredField: true,
+                        keyboardType: TextInputType.phone,
+                      ),
+                      _FormField(
+                        controller: emailController,
+                        label: 'Email',
+                        keyboardType: TextInputType.emailAddress,
+                      ),
+                      _FormField(
+                        controller: idNumberController,
+                        label: 'ID Number',
+                        requiredField: true,
+                      ),
+                      DropdownButtonFormField<int>(
+                        value: currentHouseId,
+                        decoration: _inputDecoration('Current Asset / House'),
+                        items: assets.map((asset) {
+                          return DropdownMenuItem(
+                            value: asset.id,
+                            child: Text(
+                              '${asset.assetName} • ${asset.address}',
+                            ),
+                          );
+                        }).toList(),
+                        validator: (value) =>
+                            value == null ? 'Current asset is required' : null,
+                        onChanged: (value) {
+                          setState(() => currentHouseId = value);
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      _DatePickerTile(
+                        label: 'Move In Date',
+                        date: moveInDate,
+                        onPick: (date) => setState(() => moveInDate = date),
+                      ),
+                      const SizedBox(height: 14),
+                      _FormField(
+                        controller: monthlyRentController,
+                        label: 'Monthly Rent',
+                        requiredField: true,
+                        number: true,
+                      ),
+                      _FormField(
+                        controller: rentDueDayController,
+                        label: 'Rent Due Day',
+                        requiredField: true,
+                        number: true,
+                      ),
+                      if (editing)
+                        _FormField(
+                          controller: statusController,
+                          label: 'Status',
+                          requiredField: true,
+                        ),
+                      const SizedBox(height: 18),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: ElevatedButton.icon(
+                          onPressed: saving ? null : _save,
+                          icon: saving
+                              ? const SizedBox(
+                                  height: 18,
+                                  width: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(LucideIcons.save),
+                          label: Text(saving ? 'Saving...' : 'Save Tenant'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.darkNavy,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                const SizedBox(height: 18),
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton.icon(
-                    onPressed: saving ? null : _save,
-                    icon: saving
-                        ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                        : const Icon(LucideIcons.save),
-                    label: Text(saving ? 'Saving...' : 'Save Tenant'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.darkNavy,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                  ),
                 ),
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }
@@ -1081,9 +1089,7 @@ class _TenantFormSheetState extends State<_TenantFormSheet> {
 class _MoveTenantSheet extends StatefulWidget {
   final TenantModel tenant;
 
-  const _MoveTenantSheet({
-    required this.tenant,
-  });
+  const _MoveTenantSheet({required this.tenant});
 
   @override
   State<_MoveTenantSheet> createState() => _MoveTenantSheetState();
@@ -1165,9 +1171,9 @@ class _MoveTenantSheetState extends State<_MoveTenantSheet> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     } finally {
       if (mounted) setState(() => saving = false);
     }
@@ -1191,101 +1197,103 @@ class _MoveTenantSheetState extends State<_MoveTenantSheet> {
         child: loadingAssets
             ? const Center(child: CircularProgressIndicator())
             : Form(
-          key: formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Move ${widget.tenant.fullName}',
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
+                key: formKey,
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Move ${widget.tenant.fullName}',
+                              style: const TextStyle(
+                                color: AppColors.textDark,
+                                fontSize: 24,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(LucideIcons.x),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      DropdownButtonFormField<int>(
+                        value: newAssetId,
+                        decoration: _inputDecoration('New Asset / House'),
+                        items: assets.map((asset) {
+                          return DropdownMenuItem(
+                            value: asset.id,
+                            child: Text(
+                              '${asset.assetName} • ${asset.address}',
+                            ),
+                          );
+                        }).toList(),
+                        validator: (value) =>
+                            value == null ? 'New asset is required' : null,
+                        onChanged: (value) =>
+                            setState(() => newAssetId = value),
+                      ),
+                      const SizedBox(height: 14),
+                      _FormField(
+                        controller: newMonthlyRentController,
+                        label: 'New Monthly Rent',
+                        number: true,
+                        requiredField: true,
+                      ),
+                      _DatePickerTile(
+                        label: 'Move In Date',
+                        date: moveInDate,
+                        onPick: (date) => setState(() => moveInDate = date),
+                      ),
+                      const SizedBox(height: 14),
+                      _FormField(
+                        controller: reasonController,
+                        label: 'Reason',
+                        requiredField: true,
+                        maxLines: 3,
+                      ),
+                      const SizedBox(height: 18),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: ElevatedButton.icon(
+                          onPressed: saving ? null : _save,
+                          icon: saving
+                              ? const SizedBox(
+                                  height: 18,
+                                  width: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(LucideIcons.arrowRightLeft),
+                          label: Text(saving ? 'Moving...' : 'Move Tenant'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.darkNavy,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    IconButton(
-                      icon: const Icon(LucideIcons.x),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                DropdownButtonFormField<int>(
-                  value: newAssetId,
-                  decoration: _inputDecoration('New Asset / House'),
-                  items: assets.map((asset) {
-                    return DropdownMenuItem(
-                      value: asset.id,
-                      child: Text('${asset.assetName} • ${asset.address}'),
-                    );
-                  }).toList(),
-                  validator: (value) =>
-                  value == null ? 'New asset is required' : null,
-                  onChanged: (value) => setState(() => newAssetId = value),
-                ),
-                const SizedBox(height: 14),
-                _FormField(
-                  controller: newMonthlyRentController,
-                  label: 'New Monthly Rent',
-                  number: true,
-                  requiredField: true,
-                ),
-                _DatePickerTile(
-                  label: 'Move In Date',
-                  date: moveInDate,
-                  onPick: (date) => setState(() => moveInDate = date),
-                ),
-                const SizedBox(height: 14),
-                _FormField(
-                  controller: reasonController,
-                  label: 'Reason',
-                  requiredField: true,
-                  maxLines: 3,
-                ),
-                const SizedBox(height: 18),
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton.icon(
-                    onPressed: saving ? null : _save,
-                    icon: saving
-                        ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                        : const Icon(LucideIcons.arrowRightLeft),
-                    label: Text(saving ? 'Moving...' : 'Move Tenant'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.darkNavy,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }
 }
+
 class _TenantHistorySheet extends StatefulWidget {
   final TenantModel tenant;
 
-  const _TenantHistorySheet({
-    required this.tenant,
-  });
+  const _TenantHistorySheet({required this.tenant});
 
   @override
   State<_TenantHistorySheet> createState() => _TenantHistorySheetState();
@@ -1304,9 +1312,9 @@ class _TenantHistorySheetState extends State<_TenantHistorySheet> {
 
   Future<void> _loadHistory() async {
     try {
-      final result = await context
-          .read<TenantController>()
-          .loadTenantHistory(widget.tenant.id);
+      final result = await context.read<TenantController>().loadTenantHistory(
+        widget.tenant.id,
+      );
 
       if (!mounted) return;
 
@@ -1359,9 +1367,7 @@ class _TenantHistorySheetState extends State<_TenantHistorySheet> {
           ),
           const SizedBox(height: 16),
           if (loading)
-            const Expanded(
-              child: Center(child: CircularProgressIndicator()),
-            )
+            const Expanded(child: Center(child: CircularProgressIndicator()))
           else if (error != null)
             Expanded(
               child: Center(
@@ -1372,56 +1378,53 @@ class _TenantHistorySheetState extends State<_TenantHistorySheet> {
               ),
             )
           else if (history.isEmpty)
-              const Expanded(
-                child: Center(
-                  child: Text(
-                    'No tenant movement history found.',
-                    style: TextStyle(color: AppColors.textMuted),
-                  ),
-                ),
-              )
-            else
-              Expanded(
-                child: ListView.separated(
-                  itemCount: history.length,
-                  separatorBuilder: (_, __) => const Divider(),
-                  itemBuilder: (context, index) {
-                    final item = history[index];
-
-                    return ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: AppColors.softYellow,
-                        child: Icon(
-                          LucideIcons.history,
-                          color: AppColors.navy,
-                        ),
-                      ),
-                      title: Text(
-                        item.assetName,
-                        style: const TextStyle(
-                          color: AppColors.textDark,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Move in: ${_formatDate(item.moveInDate)}'),
-                          Text('Move out: ${_formatDate(item.moveOutDate)}'),
-                          Text('Reason: ${_displayDash(item.reason)}'),
-                        ],
-                      ),
-                      trailing: Text(
-                        '${money.format(item.monthlyRent)}/mo',
-                        style: const TextStyle(
-                          color: AppColors.green,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    );
-                  },
+            const Expanded(
+              child: Center(
+                child: Text(
+                  'No tenant movement history found.',
+                  style: TextStyle(color: AppColors.textMuted),
                 ),
               ),
+            )
+          else
+            Expanded(
+              child: ListView.separated(
+                itemCount: history.length,
+                separatorBuilder: (_, __) => const Divider(),
+                itemBuilder: (context, index) {
+                  final item = history[index];
+
+                  return ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: AppColors.softYellow,
+                      child: Icon(LucideIcons.history, color: AppColors.navy),
+                    ),
+                    title: Text(
+                      item.assetName,
+                      style: const TextStyle(
+                        color: AppColors.textDark,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Move in: ${_formatDate(item.moveInDate)}'),
+                        Text('Move out: ${_formatDate(item.moveOutDate)}'),
+                        Text('Reason: ${_displayDash(item.reason)}'),
+                      ],
+                    ),
+                    trailing: Text(
+                      '${money.format(item.monthlyRent)}/mo',
+                      style: const TextStyle(
+                        color: AppColors.green,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
         ],
       ),
     );
@@ -1431,9 +1434,7 @@ class _TenantHistorySheetState extends State<_TenantHistorySheet> {
 class _StatusChip extends StatelessWidget {
   final String status;
 
-  const _StatusChip({
-    required this.status,
-  });
+  const _StatusChip({required this.status});
 
   @override
   Widget build(BuildContext context) {
@@ -1447,10 +1448,7 @@ class _StatusChip extends StatelessWidget {
     return Chip(
       label: Text(status),
       visualDensity: VisualDensity.compact,
-      labelStyle: TextStyle(
-        color: color,
-        fontWeight: FontWeight.w900,
-      ),
+      labelStyle: TextStyle(color: color, fontWeight: FontWeight.w900),
     );
   }
 }
@@ -1484,11 +1482,11 @@ class _FormField extends StatelessWidget {
             : keyboardType,
         validator: requiredField
             ? (value) {
-          if (value == null || value.trim().isEmpty) {
-            return '$label is required';
-          }
-          return null;
-        }
+                if (value == null || value.trim().isEmpty) {
+                  return '$label is required';
+                }
+                return null;
+              }
             : null,
         decoration: _inputDecoration(label),
       ),
@@ -1522,9 +1520,9 @@ class _DatePickerTile extends StatelessWidget {
         if (picked != null) onPick(picked);
       },
       child: InputDecorator(
-        decoration: _inputDecoration(label).copyWith(
-          suffixIcon: const Icon(LucideIcons.calendarDays),
-        ),
+        decoration: _inputDecoration(
+          label,
+        ).copyWith(suffixIcon: const Icon(LucideIcons.calendarDays)),
         child: Text(_formatDate(date)),
       ),
     );
@@ -1536,11 +1534,7 @@ class _InfoLine extends StatelessWidget {
   final String value;
   final Color? valueColor;
 
-  const _InfoLine(
-      this.label,
-      this.value, {
-        this.valueColor,
-      });
+  const _InfoLine(this.label, this.value, {this.valueColor});
 
   @override
   Widget build(BuildContext context) {
@@ -1565,6 +1559,7 @@ class _InfoLine extends StatelessWidget {
     );
   }
 }
+
 class _OfflineBanner extends StatelessWidget {
   const _OfflineBanner();
 
@@ -1600,9 +1595,7 @@ class _OfflineBanner extends StatelessWidget {
 class _ErrorBanner extends StatelessWidget {
   final String message;
 
-  const _ErrorBanner({
-    required this.message,
-  });
+  const _ErrorBanner({required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -1668,9 +1661,7 @@ class _ActionLoader extends StatelessWidget {
 InputDecoration _inputDecoration(String label) {
   return InputDecoration(
     labelText: label,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-    ),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
   );
 }
 

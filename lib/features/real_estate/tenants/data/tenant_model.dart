@@ -8,6 +8,7 @@ class TenantModel {
   final int currentHouseId;
   final DateTime moveInDate;
   final double monthlyRent;
+  final int rentDueDay;
   final String status;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -22,6 +23,7 @@ class TenantModel {
     required this.currentHouseId,
     required this.moveInDate,
     required this.monthlyRent,
+    required this.rentDueDay,
     required this.status,
     this.createdAt,
     this.updatedAt,
@@ -38,11 +40,12 @@ class TenantModel {
       email: json['email']?.toString() ?? '',
       idNumber: json['idNumber']?.toString() ?? '',
       currentHouseId:
-      int.tryParse(json['currentHouseId']?.toString() ?? '0') ?? 0,
-      moveInDate: DateTime.tryParse(json['moveInDate']?.toString() ?? '') ??
+          int.tryParse(json['currentHouseId']?.toString() ?? '0') ?? 0,
+      moveInDate:
+          DateTime.tryParse(json['moveInDate']?.toString() ?? '') ??
           DateTime.now(),
-      monthlyRent:
-      double.tryParse(json['monthlyRent']?.toString() ?? '0') ?? 0,
+      monthlyRent: double.tryParse(json['monthlyRent']?.toString() ?? '0') ?? 0,
+      rentDueDay: int.tryParse(json['rentDueDay']?.toString() ?? '1') ?? 1,
       status: json['status']?.toString() ?? 'Active',
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''),
@@ -60,6 +63,7 @@ class TenantModel {
       'currentHouseId': currentHouseId,
       'moveInDate': moveInDate.toIso8601String(),
       'monthlyRent': monthlyRent,
+      'rentDueDay': rentDueDay,
       'status': status,
       'createdAt': createdAt?.toIso8601String(),
       'updatedAt': updatedAt?.toIso8601String(),
@@ -76,6 +80,7 @@ class TenantModel {
       'currentHouseId': currentHouseId,
       'moveInDate': moveInDate.toIso8601String(),
       'monthlyRent': monthlyRent,
+      'rentDueDay': rentDueDay,
     };
   }
 
@@ -89,6 +94,7 @@ class TenantModel {
       'currentHouseId': currentHouseId,
       'moveInDate': moveInDate.toIso8601String(),
       'monthlyRent': monthlyRent,
+      'rentDueDay': rentDueDay,
       'status': status,
     };
   }
