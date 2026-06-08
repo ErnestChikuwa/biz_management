@@ -10,6 +10,7 @@ import '../../../butchery/products/presentation/products_page.dart';
 import '../../../calendar/expense_events/presentation/expense_events_page.dart';
 import '../../../calendar/income_events/presentation/income_events_page.dart';
 import '../../../calendar/social_events/presentation/social_events_page.dart';
+import '../../../financial/expenses/presentation/expenses_page.dart';
 import '../../../financial/transfer_outs/presentation/transfer_outs_page.dart';
 import '../../../indrive/cashups/presentation/cashups_page.dart';
 import '../../../indrive/drivers/presentation/drivers_page.dart';
@@ -248,10 +249,18 @@ class _SidebarState extends State<Sidebar> {
                           title: 'Income',
                           icon: LucideIcons.dollarSign,
                         ),
-                        const SidebarChildItem(
+                        SidebarChildItem(
                           keyName: 'expenses',
                           title: 'Expenses',
                           icon: LucideIcons.receipt,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ExpensesPage(),
+                              ),
+                            );
+                          },
                         ),
                         SidebarChildItem(
                           keyName: 'transfer_outs',
@@ -474,26 +483,7 @@ class _SidebarState extends State<Sidebar> {
                 ],
               ),
             ),
-          ),
-
-          Container(
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: Color(0x22FFFFFF))),
-            ),
-            child: ListTile(
-              leading: const Icon(LucideIcons.logOut, color: Colors.white70),
-              title: const Text(
-                'Logout',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              onTap: () => context.read<AuthController>().logout(),
-            ),
-          ),
-
-          const SizedBox(height: 10),
+          )
         ],
       ),
     );
