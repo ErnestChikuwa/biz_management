@@ -1,3 +1,4 @@
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -576,7 +577,7 @@ class _MobileDriverTile extends StatelessWidget {
               ),
               OutlinedButton(
                 onPressed: suspended ? onEndSuspension : onSuspend,
-                child: Text(suspended ? 'Unsuspend' : 'Suspend'),
+                child: Text(suspended ? 'Activate' : 'Suspend'),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
@@ -621,6 +622,10 @@ class _DriverFormSheetState extends State<_DriverFormSheet> {
 
   bool loadingDropdowns = true;
   bool saving = false;
+
+  UserModel? selectedUser;
+  VehicleModel? selectedVehicle;
+
 
   @override
   void initState() {
@@ -747,8 +752,8 @@ class _DriverFormSheetState extends State<_DriverFormSheet> {
                 ),
                 const SizedBox(height: 20),
                 if (!editing)
-                  DropdownButtonFormField<int>(
-                    value: userId,
+                  /*DropdownButtonFormField<int>(
+                    initialValue: userId,
                     decoration: _inputDecoration('User'),
                     items: users.map((user) {
                       return DropdownMenuItem(
@@ -759,22 +764,92 @@ class _DriverFormSheetState extends State<_DriverFormSheet> {
                     validator: (value) =>
                     value == null ? 'User is required' : null,
                     onChanged: (value) => setState(() => userId = value),
+                  )*/
+
+                  DropdownSearch<UserModel>(
+                    selectedItem: selectedUser,
+                    items: (filter, infiniteScrollProps) => users
+                        .where((user) =>
+                    filter.isEmpty ||
+                        user.fullName.toLowerCase().contains(filter.toLowerCase()) ||
+                        user.username.toLowerCase().contains(filter.toLowerCase()))
+                        .toList(),
+                    compareFn: (a, b) => a.id == b.id,
+                    itemAsString: (user) =>
+                    '${user.fullName} • ${user.username}',
+
+                    decoratorProps: DropDownDecoratorProps(
+                      decoration: _inputDecoration('User').copyWith(
+                        hintText: 'Select a user',
+                        suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+                      ),
+                    ),
+
+                    popupProps: PopupProps.menu(
+                      showSearchBox: true,
+                      searchFieldProps: TextFieldProps(
+                        decoration: InputDecoration(
+                          hintText: 'Search users...',
+                          prefixIcon: const Icon(Icons.search),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    onSelected: (UserModel? user) {
+                      setState(() {
+                        selectedUser = user;
+                        userId = user?.id;
+                      });
+                    },
+
+                    validator: (user) =>
+                    user == null ? 'User is required' : null,
                   ),
                 if (!editing) const SizedBox(height: 14),
-                DropdownButtonFormField<int>(
-                  value: vehicleId,
-                  decoration: _inputDecoration('Vehicle'),
-                  items: vehicles.map((vehicle) {
-                    return DropdownMenuItem(
-                      value: vehicle.id,
-                      child: Text(
-                        '${vehicle.name} • ${vehicle.numberPlate}',
+                DropdownSearch<VehicleModel>(
+                  selectedItem: selectedVehicle,
+                  items: (filter, infiniteScrollProps) => vehicles
+                      .where((vehicle) =>
+                  filter.isEmpty ||
+                      vehicle.name.toLowerCase().contains(filter.toLowerCase()) ||
+                      vehicle.numberPlate.toLowerCase().contains(filter.toLowerCase()))
+                      .toList(),
+                  compareFn: (a, b) => a.id == b.id,
+                  itemAsString: (vehicle) =>
+                  '${vehicle.name} • ${vehicle.numberPlate}',
+
+                  decoratorProps: DropDownDecoratorProps(
+                    decoration: _inputDecoration('Vehicle').copyWith(
+                      hintText: 'Select a vehicle',
+                      suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+                    ),
+                  ),
+
+                  popupProps: PopupProps.menu(
+                    showSearchBox: true,
+                    searchFieldProps: TextFieldProps(
+                      decoration: InputDecoration(
+                        hintText: 'Search vehicles...',
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
-                    );
-                  }).toList(),
-                  validator: (value) =>
-                  value == null ? 'Vehicle is required' : null,
-                  onChanged: (value) => setState(() => vehicleId = value),
+                    ),
+                  ),
+
+                  onSelected: (VehicleModel? vehicle) {
+                    setState(() {
+                      selectedVehicle = vehicle;
+                      vehicleId = vehicle?.id;
+                    });
+                  },
+
+                  validator: (vehicle) =>
+                  vehicle == null ? 'Vehicle is required' : null,
                 ),
                 const SizedBox(height: 14),
                 _DatePickerTile(

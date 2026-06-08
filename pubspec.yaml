@@ -46,6 +46,7 @@ dependencies:
   intl: ^0.20.2
   open_filex: ^4.7.0
   path_provider: ^2.1.5
+  dropdown_search: ^7.0.0
 
 dev_dependencies:
   flutter_test:
