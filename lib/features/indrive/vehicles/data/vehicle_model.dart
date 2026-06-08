@@ -36,26 +36,24 @@ class VehicleModel {
       model: json['model']?.toString() ?? '',
       make: json['make']?.toString() ?? '',
       fuelConsumption:
-      double.tryParse(json['fuelConsumption']?.toString() ?? '0') ?? 0,
-      dateOfPurchase: DateTime.tryParse(
-        json['dateOfPurchase']?.toString() ?? '',
-      ) ??
+          double.tryParse(json['fuelConsumption']?.toString() ?? '0') ?? 0,
+      dateOfPurchase:
+          DateTime.tryParse(json['dateOfPurchase']?.toString() ?? '') ??
           DateTime.now(),
       purchasePrice:
-      double.tryParse(json['purchasePrice']?.toString() ?? '0') ?? 0,
+          double.tryParse(json['purchasePrice']?.toString() ?? '0') ?? 0,
       milageUponPurchase:
-      int.tryParse(json['milageUponPurchase']?.toString() ?? '0') ?? 0,
+          int.tryParse(json['milageUponPurchase']?.toString() ?? '0') ?? 0,
       depreciationRate:
-      double.tryParse(json['depreciationRate']?.toString() ?? '0') ?? 0,
+          double.tryParse(json['depreciationRate']?.toString() ?? '0') ?? 0,
       numberPlate: json['numberPlate']?.toString() ?? '',
-      customDepreciationAmount: double.tryParse(
-        json['customDepreciationAmount']?.toString() ?? '0',
-      ) ??
+      customDepreciationAmount:
+          double.tryParse(
+            json['customDepreciationAmount']?.toString() ?? '0',
+          ) ??
           0,
-      expectedIncomePerDay: double.tryParse(
-        json['expectedIncomePerDay']?.toString() ?? '0',
-      ) ??
-          0,
+      expectedIncomePerDay:
+          double.tryParse(json['expectedIncomePerDay']?.toString() ?? '0') ?? 0,
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
     );
   }
@@ -80,13 +78,17 @@ class VehicleModel {
 
   Map<String, dynamic> toCreateJson() {
     return {
-      'name': name,
-      'model': model,
-      'make': make,
-      'fuelConsumption': fuelConsumption,
-      'numberPlate': numberPlate,
-      'customDepreciationAmount': customDepreciationAmount,
-      'expectedIncomePerDay': expectedIncomePerDay,
+      "name": name,
+      "model": model,
+      "make": make,
+      "fuelConsumption": fuelConsumption,
+      "dateOfPurchase": dateOfPurchase.toIso8601String(),
+      "purchasePrice": purchasePrice,
+      "milageUponPurchase": milageUponPurchase,
+      "depreciationRate": depreciationRate,
+      "numberPlate": numberPlate,
+      "customDepreciationAmount": customDepreciationAmount,
+      "expectedIncomePerDay": expectedIncomePerDay,
     };
   }
 
@@ -133,7 +135,7 @@ class VehicleModel {
       depreciationRate: depreciationRate ?? this.depreciationRate,
       numberPlate: numberPlate ?? this.numberPlate,
       customDepreciationAmount:
-      customDepreciationAmount ?? this.customDepreciationAmount,
+          customDepreciationAmount ?? this.customDepreciationAmount,
       expectedIncomePerDay: expectedIncomePerDay ?? this.expectedIncomePerDay,
       createdAt: createdAt ?? this.createdAt,
     );

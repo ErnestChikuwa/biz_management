@@ -244,11 +244,11 @@ class _SidebarState extends State<Sidebar> {
                       onChildTap: (child) =>
                           _selectChild(parentKey: 'financial', child: child),
                       children: [
-                        const SidebarChildItem(
+                        /*const SidebarChildItem(
                           keyName: 'income',
                           title: 'Income',
                           icon: LucideIcons.dollarSign,
-                        ),
+                        ),*/
                         SidebarChildItem(
                           keyName: 'expenses',
                           title: 'Expenses',
@@ -410,6 +410,7 @@ class _SidebarState extends State<Sidebar> {
                           title: 'Stock',
                           icon: LucideIcons.box,
                         ),
+
                       ],
                     ),
 

@@ -477,6 +477,7 @@ class _CashUpFormSheetState extends State<_CashUpFormSheet> {
     );
 
     final loadedUsers = await repository.refreshUsers();
+    debugPrint( "Loaded users: ${loadedUsers.toString()}");
 
     if (!mounted) return;
 
@@ -578,9 +579,11 @@ class _CashUpFormSheetState extends State<_CashUpFormSheet> {
                       const SizedBox(height: 20),
                       if (!editing)
                         DropdownButtonFormField<int>(
-                          value: userId,
+                          initialValue: userId,
                           decoration: _inputDecoration('Driver/User'),
-                          items: users.map((user) {
+                          items: users
+                              .where((user) => user.position == 1)
+                              .map((user) {
                             return DropdownMenuItem(
                               value: user.id,
                               child: Text(

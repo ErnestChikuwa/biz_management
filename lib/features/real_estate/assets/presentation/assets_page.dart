@@ -7,6 +7,10 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/auth_controller.dart';
 import '../../../dashboard/presentation/widgets/app_shell.dart';
+import '../../tenants/data/tenant_local_data_source.dart';
+import '../../tenants/data/tenant_remote_data_source.dart';
+import '../../tenants/data/tenant_repository.dart';
+import '../../tenants/presentation/tenant_controller.dart';
 import '../data/asset_local_data_source.dart';
 import '../data/asset_model.dart';
 import '../data/asset_remote_data_source.dart';
@@ -21,15 +25,29 @@ class AssetsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final authService = context.read<AuthController>().authService;
 
-    return ChangeNotifierProvider(
-      create: (_) => AssetController(
-        repository: AssetRepository(
-          remote: AssetRemoteDataSource(
-            apiClient: ApiClient(authService: authService),
-          ),
-          local: AssetLocalDataSource(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => AssetController(
+            repository: AssetRepository(
+              remote: AssetRemoteDataSource(
+                apiClient: ApiClient(authService: authService),
+              ),
+              local: AssetLocalDataSource(),
+            ),
+          )..load(),
         ),
-      )..load(),
+        ChangeNotifierProvider(
+          create: (_) => TenantController(
+            repository: TenantRepository(
+              remote: TenantRemoteDataSource(
+                apiClient: ApiClient(authService: authService),
+              ),
+              local: TenantLocalDataSource(),
+            ),
+          )..load(),
+        ),
+      ],
       child: const _AssetsView(),
     );
   }
@@ -95,7 +113,7 @@ class _AssetsViewState extends State<_AssetsView> {
                       totalAssetsValue: controller.totalAssetsValue,
                       expectedMonthlyIncome: controller.expectedMonthlyIncome,
                       totalCapitalExpenditure:
-                      controller.totalCapitalExpenditure,
+                          controller.totalCapitalExpenditure,
                     ),
                     const SizedBox(height: 22),
                     _TabSwitcher(
@@ -111,7 +129,8 @@ class _AssetsViewState extends State<_AssetsView> {
                     if (controller.selectedTab == RealEstateAssetTab.assets)
                       _AssetsCard(
                         assets: filteredAssets,
-                        loading: controller.loading && controller.assets.isEmpty,
+                        loading:
+                            controller.loading && controller.assets.isEmpty,
                         searchChanged: (value) {
                           setState(() => search = value);
                         },
@@ -147,9 +166,9 @@ class _AssetsViewState extends State<_AssetsView> {
   }
 
   Future<void> _run(
-      BuildContext context,
-      Future<void> Function() action,
-      ) async {
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
     try {
       await action();
 
@@ -168,32 +187,36 @@ class _AssetsViewState extends State<_AssetsView> {
   }
 
   Future<void> _showAssetForm(
-      BuildContext context, [
-        AssetModel? asset,
-      ]) async {
-    final controller = context.read<AssetController>();
+    BuildContext context, [
+    AssetModel? asset,
+  ]) async {
+    final assetController = context.read<AssetController>();
+    final tenantController = context.read<TenantController>();
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) {
-        return ChangeNotifierProvider.value(
-          value: controller,
+        return MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: assetController),
+            ChangeNotifierProvider.value(value: tenantController),
+          ],
           child: _AssetFormSheet(asset: asset),
         );
       },
     );
 
     if (saved == true && context.mounted) {
-      await controller.load();
+      await assetController.load();
     }
   }
 
   Future<void> _showCapexForm(
-      BuildContext context, [
-        CapitalExpenditureModel? expenditure,
-      ]) async {
+    BuildContext context, [
+    CapitalExpenditureModel? expenditure,
+  ]) async {
     final controller = context.read<AssetController>();
 
     final saved = await showModalBottomSheet<bool>(
@@ -214,9 +237,9 @@ class _AssetsViewState extends State<_AssetsView> {
   }
 
   Future<void> _confirmDeleteCapex(
-      BuildContext context,
-      CapitalExpenditureModel item,
-      ) async {
+    BuildContext context,
+    CapitalExpenditureModel item,
+  ) async {
     final controller = context.read<AssetController>();
 
     final confirmed = await showDialog<bool>(
@@ -452,14 +475,14 @@ class _StatCard extends StatelessWidget {
     final iconColor = dangerIcon
         ? AppColors.red
         : yellowIcon
-        ? AppColors.yellow
-        : AppColors.navy;
+            ? AppColors.yellow
+            : AppColors.navy;
 
     final bgColor = dangerIcon
         ? const Color(0xFFFFE7E7)
         : yellowIcon
-        ? AppColors.softYellow
-        : const Color(0xFFEFF3F7);
+            ? AppColors.softYellow
+            : const Color(0xFFEFF3F7);
 
     return Container(
       padding: const EdgeInsets.all(22),
@@ -475,7 +498,8 @@ class _StatCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(title,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
                 Text(
                   value,
                   style: const TextStyle(
@@ -554,21 +578,21 @@ class _SegmentButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return selected
         ? ElevatedButton(
-      onPressed: onTap,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.darkNavy,
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(vertical: 14),
-      ),
-      child: Text(title),
-    )
+            onPressed: onTap,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.darkNavy,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            child: Text(title),
+          )
         : OutlinedButton(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-      ),
-      child: Text(title),
-    );
+            onPressed: onTap,
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            child: Text(title),
+          );
   }
 }
 
@@ -669,21 +693,21 @@ class _AssetsCard extends StatelessWidget {
               ),
             )
           else if (isMobile)
-              Column(
-                children: assets
-                    .map(
-                      (asset) => _MobileAssetTile(
-                    asset: asset,
-                    onEdit: () => onEdit(asset),
-                  ),
-                )
-                    .toList(),
-              )
-            else
-              _AssetsTable(
-                assets: assets,
-                onEdit: onEdit,
-              ),
+            Column(
+              children: assets
+                  .map(
+                    (asset) => _MobileAssetTile(
+                      asset: asset,
+                      onEdit: () => onEdit(asset),
+                    ),
+                  )
+                  .toList(),
+            )
+          else
+            _AssetsTable(
+              assets: assets,
+              onEdit: onEdit,
+            ),
         ],
       ),
     );
@@ -923,25 +947,25 @@ class _CapitalExpenditureCard extends StatelessWidget {
               ),
             )
           else if (isMobile)
-              Column(
-                children: expenditures
-                    .map(
-                      (item) => _MobileCapexTile(
-                    item: item,
-                    assetName: _assetName(assets, item.assetId),
-                    onEdit: () => onEdit(item),
-                    onDelete: () => onDelete(item),
-                  ),
-                )
-                    .toList(),
-              )
-            else
-              _CapexTable(
-                assets: assets,
-                expenditures: expenditures,
-                onEdit: onEdit,
-                onDelete: onDelete,
-              ),
+            Column(
+              children: expenditures
+                  .map(
+                    (item) => _MobileCapexTile(
+                      item: item,
+                      assetName: _assetName(assets, item.assetId),
+                      onEdit: () => onEdit(item),
+                      onDelete: () => onDelete(item),
+                    ),
+                  )
+                  .toList(),
+            )
+          else
+            _CapexTable(
+              assets: assets,
+              expenditures: expenditures,
+              onEdit: onEdit,
+              onDelete: onDelete,
+            ),
         ],
       ),
     );
@@ -1111,12 +1135,11 @@ class _AssetFormSheetState extends State<_AssetFormSheet> {
 
   late final TextEditingController assetNameController;
   late final TextEditingController valueController;
-  late final TextEditingController tenantIdController;
-  late final TextEditingController tenantNameController;
   late final TextEditingController depreciationController;
   late final TextEditingController incomeController;
   late final TextEditingController addressController;
 
+  int selectedTenantId = 0;
   DateTime dateOfUnleash = DateTime.now();
   bool saving = false;
 
@@ -1130,12 +1153,6 @@ class _AssetFormSheetState extends State<_AssetFormSheet> {
     valueController = TextEditingController(
       text: asset?.valueAtStart.toString() ?? '',
     );
-    tenantIdController = TextEditingController(
-      text: asset?.currentTenantId.toString() ?? '0',
-    );
-    tenantNameController = TextEditingController(
-      text: asset?.currentTenantName ?? '',
-    );
     depreciationController = TextEditingController(
       text: asset?.depreciationPercentage.toString() ?? '0',
     );
@@ -1144,14 +1161,13 @@ class _AssetFormSheetState extends State<_AssetFormSheet> {
     );
     addressController = TextEditingController(text: asset?.address ?? '');
     dateOfUnleash = asset?.dateOfUnleash ?? DateTime.now();
+    selectedTenantId = asset?.currentTenantId ?? 0;
   }
 
   @override
   void dispose() {
     assetNameController.dispose();
     valueController.dispose();
-    tenantIdController.dispose();
-    tenantNameController.dispose();
     depreciationController.dispose();
     incomeController.dispose();
     addressController.dispose();
@@ -1162,22 +1178,23 @@ class _AssetFormSheetState extends State<_AssetFormSheet> {
     return double.tryParse(controller.text.trim()) ?? 0;
   }
 
-  int _toInt(TextEditingController controller) {
-    return int.tryParse(controller.text.trim()) ?? 0;
-  }
-
   Future<void> _save() async {
     if (!formKey.currentState!.validate()) return;
 
     setState(() => saving = true);
+
+    final tenants = context.read<TenantController>().tenants;
+    final selectedTenant = selectedTenantId == 0
+        ? null
+        : tenants.firstWhere((t) => t.id == selectedTenantId);
 
     final asset = AssetModel(
       id: widget.asset?.id ?? 0,
       assetName: assetNameController.text.trim(),
       valueAtStart: _toDouble(valueController),
       dateOfUnleash: dateOfUnleash,
-      currentTenantId: _toInt(tenantIdController),
-      currentTenantName: tenantNameController.text.trim(),
+      currentTenantId: selectedTenantId,
+      currentTenantName: selectedTenant?.fullName ?? 'Vacant',
       depreciationPercentage: _toDouble(depreciationController),
       expectedMonthlyIncome: _toDouble(incomeController),
       address: addressController.text.trim(),
@@ -1263,15 +1280,28 @@ class _AssetFormSheetState extends State<_AssetFormSheet> {
                   onPick: (date) => setState(() => dateOfUnleash = date),
                 ),
                 const SizedBox(height: 14),
-                _FormField(
-                  controller: tenantIdController,
-                  label: 'Current Tenant ID',
-                  number: true,
+                DropdownButtonFormField<int>(
+                  value: selectedTenantId,
+                  decoration: _inputDecoration('Current Tenant'),
+                  items: [
+                    const DropdownMenuItem(
+                      value: 0,
+                      child: Text('Vacant'),
+                    ),
+                    ...context.watch<TenantController>().tenants.map((tenant) {
+                      return DropdownMenuItem(
+                        value: tenant.id,
+                        child: Text(tenant.fullName),
+                      );
+                    }),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => selectedTenantId = value);
+                    }
+                  },
                 ),
-                _FormField(
-                  controller: tenantNameController,
-                  label: 'Current Tenant Name',
-                ),
+                const SizedBox(height: 14),
                 _FormField(
                   controller: depreciationController,
                   label: 'Depreciation Percentage',
@@ -1297,13 +1327,13 @@ class _AssetFormSheetState extends State<_AssetFormSheet> {
                     onPressed: saving ? null : _save,
                     icon: saving
                         ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
                         : const Icon(LucideIcons.save),
                     label: Text(saving ? 'Saving...' : 'Save Asset'),
                     style: ElevatedButton.styleFrom(
@@ -1357,7 +1387,8 @@ class _CapexFormSheetState extends State<_CapexFormSheet> {
     assetId = item?.assetId;
     dateOfCapture = item?.dateOfCapture ?? DateTime.now();
     categoryController = TextEditingController(text: item?.category ?? '');
-    amountController = TextEditingController(text: item?.amount.toString() ?? '');
+    amountController =
+        TextEditingController(text: item?.amount.toString() ?? '');
     reasonController = TextEditingController(text: item?.reason ?? '');
     narrationController = TextEditingController(text: item?.narration ?? '');
   }
@@ -1466,7 +1497,7 @@ class _CapexFormSheetState extends State<_CapexFormSheet> {
                     );
                   }).toList(),
                   validator: (value) =>
-                  value == null ? 'Asset is required' : null,
+                      value == null ? 'Asset is required' : null,
                   onChanged: (value) => setState(() => assetId = value),
                 ),
                 const SizedBox(height: 14),
@@ -1505,13 +1536,13 @@ class _CapexFormSheetState extends State<_CapexFormSheet> {
                     onPressed: saving ? null : _save,
                     icon: saving
                         ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
                         : const Icon(LucideIcons.save),
                     label: Text(saving ? 'Saving...' : 'Save Expenditure'),
                     style: ElevatedButton.styleFrom(
@@ -1559,11 +1590,11 @@ class _FormField extends StatelessWidget {
             : TextInputType.text,
         validator: requiredField
             ? (value) {
-          if (value == null || value.trim().isEmpty) {
-            return '$label is required';
-          }
-          return null;
-        }
+                if (value == null || value.trim().isEmpty) {
+                  return '$label is required';
+                }
+                return null;
+              }
             : null,
         decoration: _inputDecoration(label),
       ),
@@ -1612,10 +1643,10 @@ class _InfoLine extends StatelessWidget {
   final Color? valueColor;
 
   const _InfoLine(
-      this.label,
-      this.value, {
-        this.valueColor,
-      });
+    this.label,
+    this.value, {
+    this.valueColor,
+  });
 
   @override
   Widget build(BuildContext context) {

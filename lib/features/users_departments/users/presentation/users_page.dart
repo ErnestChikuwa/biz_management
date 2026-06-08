@@ -647,7 +647,7 @@ class _UserFormSheetState extends State<_UserFormSheet> {
                   requiredField: true,
                 ),
                 DropdownButtonFormField<int>(
-                  value: position,
+                  initialValue: position,
                   decoration: InputDecoration(
                     labelText: 'Position',
                     border: OutlineInputBorder(
@@ -656,8 +656,9 @@ class _UserFormSheetState extends State<_UserFormSheet> {
                   ),
                   items: const [
                     DropdownMenuItem(value: 0, child: Text('Administrator')),
-                    DropdownMenuItem(value: 1, child: Text('Manager')),
-                    DropdownMenuItem(value: 2, child: Text('Employee')),
+                    DropdownMenuItem(value: 1, child: Text('Driver')),
+                    DropdownMenuItem(value: 2, child: Text('Butchery Management')),
+                    DropdownMenuItem(value: 3, child: Text('RealEstate Management')),
                   ],
                   onChanged: (value) {
                     if (value != null) setState(() => position = value);
