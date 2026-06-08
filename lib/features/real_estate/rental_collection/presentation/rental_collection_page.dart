@@ -59,7 +59,7 @@ class _RentalCollectionViewState extends State<_RentalCollectionView> {
 
       return payment.assetName.toLowerCase().contains(query) ||
           payment.paidBy.toLowerCase().contains(query) ||
-          payment.generalMonth.toString().contains(query);
+          _getMonthName(payment.generalMonth).toLowerCase().contains(query);
     }).toList();
 
     return AppShell(
@@ -116,16 +116,15 @@ class _RentalCollectionViewState extends State<_RentalCollectionView> {
                     _PaymentsCard(
                       payments: filtered,
                       loading:
-                      controller.loading && controller.payments.isEmpty,
+                          controller.loading && controller.payments.isEmpty,
                       searchChanged: (value) => setState(() => search = value),
                       onAdd: () => _showPaymentForm(context),
-                      onEdit: (payment) =>
-                          _showPaymentForm(context, payment),
+                      onEdit: (payment) => _showPaymentForm(context, payment),
                       onDelete: (payment) =>
                           _confirmDeletePayment(context, payment),
                       onRestore: (payment) => _run(
                         context,
-                            () => controller.restorePayment(payment.id),
+                        () => controller.restorePayment(payment.id),
                       ),
                     ),
                   ],
@@ -134,7 +133,7 @@ class _RentalCollectionViewState extends State<_RentalCollectionView> {
             ),
             if (controller.saving || controller.actionLoading)
               Container(
-                color: Colors.black.withOpacity(.08),
+                color: Colors.black.withAlpha(20),
                 child: const Center(child: _ActionLoader()),
               ),
           ],
@@ -144,9 +143,9 @@ class _RentalCollectionViewState extends State<_RentalCollectionView> {
   }
 
   Future<void> _run(
-      BuildContext context,
-      Future<void> Function() action,
-      ) async {
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
     try {
       await action();
 
@@ -165,9 +164,9 @@ class _RentalCollectionViewState extends State<_RentalCollectionView> {
   }
 
   Future<void> _showPaymentForm(
-      BuildContext context, [
-        RentalPaymentModel? payment,
-      ]) async {
+    BuildContext context, [
+    RentalPaymentModel? payment,
+  ]) async {
     final controller = context.read<RentalPaymentController>();
 
     final saved = await showModalBottomSheet<bool>(
@@ -188,9 +187,9 @@ class _RentalCollectionViewState extends State<_RentalCollectionView> {
   }
 
   Future<void> _confirmDeletePayment(
-      BuildContext context,
-      RentalPaymentModel payment,
-      ) async {
+    BuildContext context,
+    RentalPaymentModel payment,
+  ) async {
     final controller = context.read<RentalPaymentController>();
 
     final confirmed = await showDialog<bool>(
@@ -223,6 +222,7 @@ class _RentalCollectionViewState extends State<_RentalCollectionView> {
     await _run(context, () => controller.deletePayment(payment.id));
   }
 }
+
 class _HeroHeader extends StatelessWidget {
   final bool refreshing;
   final VoidCallback onAdd;
@@ -426,16 +426,16 @@ class _StatCard extends StatelessWidget {
     final iconColor = dangerIcon
         ? AppColors.red
         : warningIcon
-        ? const Color(0xFFB8860B)
-        : yellowIcon
-        ? AppColors.yellow
-        : AppColors.navy;
+            ? const Color(0xFFB8860B)
+            : yellowIcon
+                ? AppColors.yellow
+                : AppColors.navy;
 
     final bgColor = dangerIcon
         ? const Color(0xFFFFE7E7)
         : warningIcon || yellowIcon
-        ? AppColors.softYellow
-        : const Color(0xFFEFF3F7);
+            ? AppColors.softYellow
+            : const Color(0xFFEFF3F7);
 
     return Container(
       padding: const EdgeInsets.all(22),
@@ -451,15 +451,16 @@ class _StatCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(title,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
                 Text(
                   value,
                   style: TextStyle(
                     color: dangerIcon
                         ? AppColors.red
                         : warningIcon
-                        ? const Color(0xFFB8860B)
-                        : AppColors.textDark,
+                            ? const Color(0xFFB8860B)
+                            : AppColors.textDark,
                     fontSize: 28,
                     fontWeight: FontWeight.w900,
                   ),
@@ -485,6 +486,7 @@ class _StatCard extends StatelessWidget {
     );
   }
 }
+
 class _DateFilterCard extends StatelessWidget {
   final DateTime? fromDate;
   final DateTime? toDate;
@@ -712,28 +714,29 @@ class _PaymentsCard extends StatelessWidget {
               ),
             )
           else if (isMobile)
-              Column(
-                children: payments
-                    .map(
-                      (payment) => _MobilePaymentTile(
-                    payment: payment,
-                    onEdit: () => onEdit(payment),
-                    onDelete: () => onDelete(payment),
-                  ),
-                )
-                    .toList(),
-              )
-            else
-              _PaymentsTable(
-                payments: payments,
-                onEdit: onEdit,
-                onDelete: onDelete,
-              ),
+            Column(
+              children: payments
+                  .map(
+                    (payment) => _MobilePaymentTile(
+                      payment: payment,
+                      onEdit: () => onEdit(payment),
+                      onDelete: () => onDelete(payment),
+                    ),
+                  )
+                  .toList(),
+            )
+          else
+            _PaymentsTable(
+              payments: payments,
+              onEdit: onEdit,
+              onDelete: onDelete,
+            ),
         ],
       ),
     );
   }
 }
+
 class _PaymentsTable extends StatelessWidget {
   final List<RentalPaymentModel> payments;
   final ValueChanged<RentalPaymentModel> onEdit;
@@ -769,12 +772,12 @@ class _PaymentsTable extends StatelessWidget {
         ],
         rows: payments.map((payment) {
           final varianceColor =
-          payment.shortfallExcess >= 0 ? AppColors.green : AppColors.red;
+              payment.shortfallExcess >= 0 ? AppColors.green : AppColors.red;
 
           return DataRow(
             cells: [
               DataCell(Text(payment.assetName)),
-              DataCell(Text(payment.generalMonth.toString())),
+              DataCell(Text(_getMonthName(payment.generalMonth))),
               DataCell(Text(_formatDate(payment.dateOfPayment))),
               DataCell(Text(_displayDash(payment.paidBy))),
               DataCell(Text(money.format(payment.amountPaid))),
@@ -834,7 +837,7 @@ class _MobilePaymentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final money = NumberFormat.currency(symbol: '\$');
     final varianceColor =
-    payment.shortfallExcess >= 0 ? AppColors.green : AppColors.red;
+        payment.shortfallExcess >= 0 ? AppColors.green : AppColors.red;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -873,7 +876,7 @@ class _MobilePaymentTile extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _InfoLine('Paid By', _displayDash(payment.paidBy)),
-          _InfoLine('Month', payment.generalMonth.toString()),
+          _InfoLine('Month', _getMonthName(payment.generalMonth)),
           _InfoLine('Payment Date', _formatDate(payment.dateOfPayment)),
           _InfoLine('Amount Paid', money.format(payment.amountPaid)),
           _InfoLine('Expected', money.format(payment.expectedAmount)),
@@ -910,8 +913,8 @@ class _RentalPaymentFormSheetState extends State<_RentalPaymentFormSheet> {
   DateTime dateOfPayment = DateTime.now();
   DateTime startDateApplicable = DateTime.now();
   DateTime endDateApplicable = DateTime.now();
+  int selectedMonth = DateTime.now().month;
 
-  late final TextEditingController generalMonthController;
   late final TextEditingController amountPaidController;
   late final TextEditingController paidByController;
 
@@ -928,10 +931,8 @@ class _RentalPaymentFormSheetState extends State<_RentalPaymentFormSheet> {
     dateOfPayment = payment?.dateOfPayment ?? DateTime.now();
     startDateApplicable = payment?.startDateApplicable ?? DateTime.now();
     endDateApplicable = payment?.endDateApplicable ?? DateTime.now();
+    selectedMonth = payment?.generalMonth ?? DateTime.now().month;
 
-    generalMonthController = TextEditingController(
-      text: payment?.generalMonth.toString() ?? DateTime.now().month.toString(),
-    );
     amountPaidController = TextEditingController(
       text: payment?.amountPaid.toString() ?? '',
     );
@@ -942,7 +943,6 @@ class _RentalPaymentFormSheetState extends State<_RentalPaymentFormSheet> {
 
   @override
   void dispose() {
-    generalMonthController.dispose();
     amountPaidController.dispose();
     paidByController.dispose();
     super.dispose();
@@ -967,12 +967,9 @@ class _RentalPaymentFormSheetState extends State<_RentalPaymentFormSheet> {
       loadingAssets = false;
     });
   }
+
   double _toDouble(TextEditingController controller) {
     return double.tryParse(controller.text.trim()) ?? 0;
-  }
-
-  int _toInt(TextEditingController controller) {
-    return int.tryParse(controller.text.trim()) ?? 0;
   }
 
   Future<void> _save() async {
@@ -986,7 +983,7 @@ class _RentalPaymentFormSheetState extends State<_RentalPaymentFormSheet> {
       dateOfPayment: dateOfPayment,
       startDateApplicable: startDateApplicable,
       endDateApplicable: endDateApplicable,
-      generalMonth: _toInt(generalMonthController),
+      generalMonth: selectedMonth,
       amountPaid: _toDouble(amountPaidController),
       paidBy: paidByController.text.trim(),
       expectedAmount: widget.payment?.expectedAmount ?? 0,
@@ -1038,117 +1035,129 @@ class _RentalPaymentFormSheetState extends State<_RentalPaymentFormSheet> {
         child: loadingAssets
             ? const Center(child: CircularProgressIndicator())
             : Form(
-          key: formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      editing ? 'Edit Rental Payment' : 'Record Payment',
-                      style: const TextStyle(
-                        color: AppColors.textDark,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
+                key: formKey,
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            editing ? 'Edit Rental Payment' : 'Record Payment',
+                            style: const TextStyle(
+                              color: AppColors.textDark,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            icon: const Icon(LucideIcons.x),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ],
                       ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      icon: const Icon(LucideIcons.x),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                if (!editing)
-                  DropdownButtonFormField<int>(
-                    value: assetId,
-                    decoration: _inputDecoration('Asset / Property'),
-                    items: assets.map((asset) {
-                      return DropdownMenuItem(
-                        value: asset.id,
-                        child: Text('${asset.assetName} • ${asset.address}'),
-                      );
-                    }).toList(),
-                    validator: (value) =>
-                    value == null ? 'Asset is required' : null,
-                    onChanged: (value) => setState(() => assetId = value),
+                      const SizedBox(height: 20),
+                      if (!editing)
+                        DropdownButtonFormField<int>(
+                          initialValue: assetId,
+                          decoration: _inputDecoration('Asset / Property'),
+                          items: assets.map((asset) {
+                            return DropdownMenuItem(
+                              value: asset.id,
+                              child:
+                                  Text('${asset.assetName} • ${asset.address}'),
+                            );
+                          }).toList(),
+                          validator: (value) =>
+                              value == null ? 'Asset is required' : null,
+                          onChanged: (value) => setState(() => assetId = value),
+                        ),
+                      if (!editing) const SizedBox(height: 14),
+                      _DatePickerTile(
+                        label: 'Date of Payment',
+                        date: dateOfPayment,
+                        onPick: (date) => setState(() => dateOfPayment = date),
+                      ),
+                      const SizedBox(height: 14),
+                      _DatePickerTile(
+                        label: 'Start Date Applicable',
+                        date: startDateApplicable,
+                        onPick: (date) =>
+                            setState(() => startDateApplicable = date),
+                      ),
+                      const SizedBox(height: 14),
+                      _DatePickerTile(
+                        label: 'End Date Applicable',
+                        date: endDateApplicable,
+                        onPick: (date) =>
+                            setState(() => endDateApplicable = date),
+                      ),
+                      const SizedBox(height: 14),
+                      DropdownButtonFormField<int>(
+                        initialValue: selectedMonth,
+                        decoration: _inputDecoration('General Month'),
+                        items: List.generate(12, (index) {
+                          final month = index + 1;
+                          return DropdownMenuItem(
+                            value: month,
+                            child: Text(_getMonthName(month)),
+                          );
+                        }),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => selectedMonth = value);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      _FormField(
+                        controller: amountPaidController,
+                        label: 'Amount Paid',
+                        number: true,
+                        requiredField: true,
+                      ),
+                      _FormField(
+                        controller: paidByController,
+                        label: 'Paid By',
+                        requiredField: true,
+                      ),
+                      const SizedBox(height: 18),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: ElevatedButton.icon(
+                          onPressed: saving ? null : _save,
+                          icon: saving
+                              ? const SizedBox(
+                                  height: 18,
+                                  width: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(LucideIcons.save),
+                          label: Text(
+                            saving ? 'Saving...' : 'Save Payment',
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.darkNavy,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                if (!editing) const SizedBox(height: 14),
-                _DatePickerTile(
-                  label: 'Date of Payment',
-                  date: dateOfPayment,
-                  onPick: (date) =>
-                      setState(() => dateOfPayment = date),
                 ),
-                const SizedBox(height: 14),
-                _DatePickerTile(
-                  label: 'Start Date Applicable',
-                  date: startDateApplicable,
-                  onPick: (date) =>
-                      setState(() => startDateApplicable = date),
-                ),
-                const SizedBox(height: 14),
-                _DatePickerTile(
-                  label: 'End Date Applicable',
-                  date: endDateApplicable,
-                  onPick: (date) =>
-                      setState(() => endDateApplicable = date),
-                ),
-                const SizedBox(height: 14),
-                _FormField(
-                  controller: generalMonthController,
-                  label: 'General Month',
-                  number: true,
-                  requiredField: true,
-                ),
-                _FormField(
-                  controller: amountPaidController,
-                  label: 'Amount Paid',
-                  number: true,
-                  requiredField: true,
-                ),
-                _FormField(
-                  controller: paidByController,
-                  label: 'Paid By',
-                  requiredField: true,
-                ),
-                const SizedBox(height: 18),
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton.icon(
-                    onPressed: saving ? null : _save,
-                    icon: saving
-                        ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                        : const Icon(LucideIcons.save),
-                    label: Text(
-                      saving ? 'Saving...' : 'Save Payment',
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.darkNavy,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }
 }
+
 class _FormField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
@@ -1176,11 +1185,11 @@ class _FormField extends StatelessWidget {
             : TextInputType.text,
         validator: requiredField
             ? (value) {
-          if (value == null || value.trim().isEmpty) {
-            return '$label is required';
-          }
-          return null;
-        }
+                if (value == null || value.trim().isEmpty) {
+                  return '$label is required';
+                }
+                return null;
+              }
             : null,
         decoration: _inputDecoration(label),
       ),
@@ -1239,11 +1248,7 @@ class _InfoLine extends StatelessWidget {
   final String value;
   final Color? valueColor;
 
-  const _InfoLine(
-      this.label,
-      this.value, {
-        this.valueColor,
-      });
+  const _InfoLine(this.label, this.value, {this.valueColor});
 
   @override
   Widget build(BuildContext context) {
@@ -1385,4 +1390,9 @@ String _formatDate(DateTime? date) {
 
 String _displayDash(String value) {
   return value.trim().isEmpty ? '-' : value;
+}
+
+String _getMonthName(int month) {
+  if (month < 1 || month > 12) return month.toString();
+  return DateFormat('MMMM').format(DateTime(2024, month));
 }
