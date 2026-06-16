@@ -823,11 +823,10 @@ class _EditableDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final normalizedOptions = [
-      for (final option in options)
-        if (option.trim().isNotEmpty) option,
-      if (value.trim().isNotEmpty && !options.contains(value)) value,
-    ];
+    final normalizedOptions = _uniqueNonEmptyValues([
+      ...options,
+      if (value.trim().isNotEmpty) value,
+    ]);
 
     if (normalizedOptions.isEmpty) {
       return TextFormField(
@@ -843,8 +842,12 @@ class _EditableDropdown extends StatelessWidget {
       );
     }
 
+    final selectedValue = normalizedOptions.contains(value.trim())
+        ? value.trim()
+        : normalizedOptions.first;
+
     return DropdownButtonFormField<String>(
-      initialValue: value.trim().isEmpty ? normalizedOptions.first : value,
+      initialValue: selectedValue,
       decoration: _inputDecoration(label),
       items: [
         for (final option in normalizedOptions)
@@ -914,27 +917,29 @@ class _ClassificationSheet extends StatefulWidget {
 
 class _ClassificationSheetState extends State<_ClassificationSheet> {
   final categoryController = TextEditingController();
-  final idController = TextEditingController();
+  ExpenseClassification? selectedCategory;
 
   @override
   void dispose() {
     categoryController.dispose();
-    idController.dispose();
     super.dispose();
   }
 
   Future<void> _run(
     BuildContext context,
     Future<void> Function(ExpenseController controller) action,
+    String message,
   ) async {
     try {
       await action(context.read<ExpenseController>());
       if (!context.mounted) return;
-      categoryController.clear();
-      idController.clear();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Classification saved successfully.')),
-      );
+      setState(() {
+        categoryController.clear();
+        selectedCategory = null;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(
@@ -946,6 +951,8 @@ class _ClassificationSheetState extends State<_ClassificationSheet> {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ExpenseController>();
+    final selectedId = selectedCategory?.id ?? 0;
+    final hasSelectedCategory = selectedId > 0;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -982,14 +989,10 @@ class _ClassificationSheetState extends State<_ClassificationSheet> {
               const SizedBox(height: 18),
               _TextInput(
                 controller: categoryController,
-                label: 'Category',
+                label: selectedCategory == null
+                    ? 'New Category'
+                    : 'Selected Category',
                 requiredField: true,
-              ),
-              _TextInput(
-                controller: idController,
-                label: 'Classification ID',
-                number: true,
-
               ),
               Wrap(
                 spacing: 10,
@@ -1003,6 +1006,7 @@ class _ClassificationSheetState extends State<_ClassificationSheet> {
                             (controller) => controller.addClassification(
                               categoryController.text.trim(),
                             ),
+                            'Category added successfully.',
                           ),
                     icon: const Icon(LucideIcons.plus, size: 18),
                     label: const Text('Add'),
@@ -1012,29 +1016,23 @@ class _ClassificationSheetState extends State<_ClassificationSheet> {
                     ),
                   ),
                   OutlinedButton.icon(
-                    onPressed: controller.saving
+                    onPressed: controller.saving || !hasSelectedCategory
                         ? null
                         : () => _run(context, (controller) {
-                            final id =
-                                int.tryParse(idController.text.trim()) ?? 0;
                             return controller.updateClassification(
-                              id: id,
+                              id: selectedId,
                               category: categoryController.text.trim(),
                             );
-                          }),
+                          }, 'Category updated successfully.'),
                     icon: const Icon(LucideIcons.save, size: 18),
-                    label: const Text('Update ID'),
+                    label: const Text('Update'),
                   ),
                   OutlinedButton.icon(
-                    onPressed: controller.saving
+                    onPressed: controller.saving || !hasSelectedCategory
                         ? null
-                        : () => _run(context, (controller) {
-                            final id =
-                                int.tryParse(idController.text.trim()) ?? 0;
-                            return controller.deleteClassification(id);
-                          }),
+                        : () => _confirmDelete(context, selectedCategory!),
                     icon: const Icon(LucideIcons.trash2, size: 18),
-                    label: const Text('Delete ID'),
+                    label: const Text('Delete'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.red,
                     ),
@@ -1043,34 +1041,76 @@ class _ClassificationSheetState extends State<_ClassificationSheet> {
               ),
               const SizedBox(height: 18),
               const Divider(height: 1),
-              for (var i = 0; i < controller.classifications.length; i++)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(
-                    backgroundColor: AppColors.softYellow,
-                    foregroundColor: AppColors.textDark,
-                    child: Text('${i + 1}'),
+              if (controller.classificationItems.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20),
+                  child: Text(
+                    'No categories yet.',
+                    style: TextStyle(color: AppColors.textMuted),
                   ),
-                  title: Text(controller.classifications[i]),
-                  trailing: Wrap(
-                    spacing: 4,
-                    children: [
-                      IconButton(
-                        tooltip: 'Use ID',
-                        icon: const Icon(LucideIcons.copy, size: 18),
-                        onPressed: () {
-                          idController.text = '${i + 1}';
-                          categoryController.text =
-                              controller.classifications[i];
-                        },
-                      ),
-                    ],
+                )
+              else
+                for (final category in controller.classificationItems)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    selected: selectedCategory?.id == category.id,
+                    selectedTileColor: AppColors.softYellow,
+                    leading: CircleAvatar(
+                      backgroundColor: AppColors.softYellow,
+                      foregroundColor: AppColors.textDark,
+                      child: Text(category.id.toString()),
+                    ),
+                    title: Text(category.category),
+                    trailing: selectedCategory?.id == category.id
+                        ? const Icon(LucideIcons.check, color: AppColors.navy)
+                        : null,
+                    onTap: () {
+                      setState(() {
+                        selectedCategory = category;
+                        categoryController.text = category.category;
+                      });
+                    },
                   ),
-                ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    ExpenseClassification category,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Delete category?'),
+        content: Text('Delete ${category.category}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton.icon(
+            onPressed: () => Navigator.pop(context, true),
+            icon: const Icon(LucideIcons.trash2, size: 18),
+            label: const Text('Delete'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.red,
+              foregroundColor: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    await _run(
+      context,
+      (controller) => controller.deleteClassification(category.id),
+      'Category deleted successfully.',
     );
   }
 }
@@ -1370,6 +1410,21 @@ BoxDecoration _cardDecoration() {
     borderRadius: BorderRadius.circular(8),
     border: Border.all(color: AppColors.borderYellow),
   );
+}
+
+List<String> _uniqueNonEmptyValues(Iterable<String> values) {
+  final seen = <String>{};
+  final unique = <String>[];
+
+  for (final value in values) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty || seen.contains(trimmed)) continue;
+
+    seen.add(trimmed);
+    unique.add(trimmed);
+  }
+
+  return unique;
 }
 
 String _formatDate(DateTime date) {

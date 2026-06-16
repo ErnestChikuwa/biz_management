@@ -8,10 +8,7 @@ class VehicleRepository {
   final VehicleRemoteDataSource remote;
   final VehicleLocalDataSource local;
 
-  VehicleRepository({
-    required this.remote,
-    required this.local,
-  });
+  VehicleRepository({required this.remote, required this.local});
 
   Future<bool> get hasInternet async {
     final result = await Connectivity().checkConnectivity();
@@ -72,5 +69,15 @@ class VehicleRepository {
 
     final fresh = await remote.loadVehicles();
     await local.saveVehicles(fresh);
+  }
+
+  Future<void> downloadAssetRegisterPdf() async {
+    if (!await hasInternet) throw Exception('You are offline.');
+    await remote.downloadAssetRegisterPdf();
+  }
+
+  Future<void> downloadAssetRegisterExcel() async {
+    if (!await hasInternet) throw Exception('You are offline.');
+    await remote.downloadAssetRegisterExcel();
   }
 }

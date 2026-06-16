@@ -11,6 +11,41 @@ enum ExpenseReportFormat { pdf, excel }
 
 enum ExpenseReportScope { all, category, user, vehicle, paymentMethod }
 
+class ExpenseClassification {
+  final int id;
+  final String category;
+
+  const ExpenseClassification({required this.id, required this.category});
+
+  factory ExpenseClassification.fromJson(Object? json, {int fallbackId = 0}) {
+    if (json is String) {
+      return ExpenseClassification(id: fallbackId, category: json);
+    }
+
+    if (json is! Map) {
+      return ExpenseClassification(id: fallbackId, category: json.toString());
+    }
+
+    final data = Map<String, dynamic>.from(json);
+
+    return ExpenseClassification(
+      id:
+          int.tryParse(
+            (data['id'] ??
+                    data['classificationId'] ??
+                    data['expenseClassificationId'] ??
+                    data['expenseCategoryId'] ??
+                    fallbackId)
+                .toString(),
+          ) ??
+          fallbackId,
+      category:
+          (data['category'] ?? data['name'] ?? data['classification'] ?? '')
+              .toString(),
+    );
+  }
+}
+
 class ExpenseRemoteDataSource {
   final ApiClient apiClient;
 
@@ -23,12 +58,17 @@ class ExpenseRemoteDataSource {
     );
   }
 
-  Future<List<String>> loadClassifications() async {
+  Future<List<ExpenseClassification>> loadClassifications() async {
     final response = await apiClient.dio.get(
       '/universal/Expenses/load-classifications',
     );
 
-    return (response.data as List).map((item) => item.toString()).toList();
+    final data = response.data as List;
+
+    return [
+      for (var i = 0; i < data.length; i++)
+        ExpenseClassification.fromJson(data[i], fallbackId: i + 1),
+    ];
   }
 
   Future<void> updateClassification({

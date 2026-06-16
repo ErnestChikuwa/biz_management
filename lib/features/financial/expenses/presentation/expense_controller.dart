@@ -9,7 +9,7 @@ class ExpenseController extends ChangeNotifier {
   ExpenseController({required this.remote});
 
   List<ExpenseModel> expenses = [];
-  List<String> classifications = [];
+  List<ExpenseClassification> classificationItems = [];
   List<String> paymentMethods = [];
 
   bool loading = false;
@@ -21,14 +21,23 @@ class ExpenseController extends ChangeNotifier {
     return expenses.fold(0, (sum, item) => sum + item.amount);
   }
 
+  List<String> get classifications {
+    return classificationItems.map((item) => item.category).toList();
+  }
+
   Future<void> load() async {
     loading = true;
     error = null;
     notifyListeners();
 
     try {
-      classifications = await remote.loadClassifications();
-      paymentMethods = await remote.loadPaymentMethods();
+      classificationItems = _uniqueClassifications(
+        await remote.loadClassifications(),
+      );
+      paymentMethods = _uniqueValues(await remote.loadPaymentMethods());
+      if (categoryFilter != null && !classifications.contains(categoryFilter)) {
+        categoryFilter = null;
+      }
       if (categoryFilter != null && categoryFilter!.trim().isNotEmpty) {
         expenses = await remote.loadExpensesByCategory(categoryFilter!.trim());
       } else {
@@ -180,5 +189,37 @@ class ExpenseController extends ChangeNotifier {
       saving = false;
       notifyListeners();
     }
+  }
+
+  List<String> _uniqueValues(List<String> values) {
+    final seen = <String>{};
+    final unique = <String>[];
+
+    for (final value in values) {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty || seen.contains(trimmed)) continue;
+
+      seen.add(trimmed);
+      unique.add(trimmed);
+    }
+
+    return unique;
+  }
+
+  List<ExpenseClassification> _uniqueClassifications(
+    List<ExpenseClassification> values,
+  ) {
+    final seen = <String>{};
+    final unique = <ExpenseClassification>[];
+
+    for (final value in values) {
+      final trimmed = value.category.trim();
+      if (trimmed.isEmpty || seen.contains(trimmed)) continue;
+
+      seen.add(trimmed);
+      unique.add(ExpenseClassification(id: value.id, category: trimmed));
+    }
+
+    return unique;
   }
 }

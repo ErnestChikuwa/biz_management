@@ -10,23 +10,19 @@ class RoleAccess {
   }
 
   static bool canAccessFinancial(AppUser user) {
-    return isAdmin(user) ||
-        user.department.toLowerCase() == 'financial';
+    return isAdmin(user) || user.department.toLowerCase() == 'financial';
   }
 
   static bool canAccessButchery(AppUser user) {
-    return isAdmin(user) ||
-        user.department.toLowerCase() == 'butchery';
+    return isAdmin(user) || user.department.toLowerCase() == 'butchery';
   }
 
   static bool canAccessInDrive(AppUser user) {
-    return isAdmin(user) ||
-        user.department.toLowerCase() == 'indrive';
+    return isAdmin(user) || user.department.toLowerCase() == 'indrive';
   }
 
   static bool canAccessRealEstate(AppUser user) {
-    return isAdmin(user) ||
-        user.department.toLowerCase() == 'real estate';
+    return isAdmin(user) || user.department.toLowerCase() == 'operations';
   }
 
   static bool canAccessCalendar(AppUser user) {

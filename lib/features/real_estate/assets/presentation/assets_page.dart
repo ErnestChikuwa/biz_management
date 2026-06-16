@@ -156,7 +156,7 @@ class _AssetsViewState extends State<_AssetsView> {
             ),
             if (controller.saving || controller.actionLoading)
               Container(
-                color: Colors.black.withOpacity(.08),
+                color: Colors.black.withValues(alpha: .08),
                 child: const Center(child: _ActionLoader()),
               ),
           ],
@@ -1281,7 +1281,7 @@ class _AssetFormSheetState extends State<_AssetFormSheet> {
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<int>(
-                  value: selectedTenantId,
+                  initialValue: selectedTenantId,
                   decoration: _inputDecoration('Current Tenant'),
                   items: [
                     const DropdownMenuItem(

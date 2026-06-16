@@ -59,43 +59,83 @@ class _VehiclesViewState extends State<_VehiclesView> {
 
     return AppShell(
       child: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: controller.load,
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _HeroHeader(
-                  refreshing: controller.refreshing,
-                  onAdd: () => _showVehicleForm(context),
+        child: Stack(
+          children: [
+            RefreshIndicator(
+              onRefresh: controller.load,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _HeroHeader(
+                      refreshing: controller.refreshing,
+                      onDownloadPdf: () => _downloadReport(context, pdf: true),
+                      onDownloadExcel: () =>
+                          _downloadReport(context, pdf: false),
+                      onAdd: () => _showVehicleForm(context),
+                    ),
+
+                    const SizedBox(height: 22),
+
+                    if (controller.showingCachedData) const _OfflineBanner(),
+
+                    if (controller.error != null) ...[
+                      _ErrorBanner(message: controller.error!),
+                      const SizedBox(height: 14),
+                    ],
+
+                    _VehiclesCard(
+                      vehicles: filteredVehicles,
+                      loading:
+                          controller.loading && controller.vehicles.isEmpty,
+                      searchChanged: (value) {
+                        setState(() => search = value);
+                      },
+                      onEdit: (vehicle) => _showVehicleForm(context, vehicle),
+                      onDelete: (vehicle) => _confirmDelete(context, vehicle),
+                    ),
+                  ],
                 ),
-
-                const SizedBox(height: 22),
-
-                if (controller.showingCachedData) const _OfflineBanner(),
-
-                if (controller.error != null) ...[
-                  _ErrorBanner(message: controller.error!),
-                  const SizedBox(height: 14),
-                ],
-
-                _VehiclesCard(
-                  vehicles: filteredVehicles,
-                  loading: controller.loading && controller.vehicles.isEmpty,
-                  searchChanged: (value) {
-                    setState(() => search = value);
-                  },
-                  onEdit: (vehicle) => _showVehicleForm(context, vehicle),
-                  onDelete: (vehicle) => _confirmDelete(context, vehicle),
-                ),
-              ],
+              ),
             ),
-          ),
+            if (controller.actionLoading)
+              Container(
+                color: Colors.black.withValues(alpha: .08),
+                child: const Center(child: _ActionLoader()),
+              ),
+          ],
         ),
       ),
     );
+  }
+
+  Future<void> _downloadReport(
+    BuildContext context, {
+    required bool pdf,
+  }) async {
+    final controller = context.read<VehicleController>();
+
+    try {
+      if (pdf) {
+        await controller.downloadAssetRegisterPdf();
+      } else {
+        await controller.downloadAssetRegisterExcel();
+      }
+
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Report downloaded successfully.')),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+    }
   }
 
   Future<void> _showVehicleForm(
@@ -165,9 +205,16 @@ class _VehiclesViewState extends State<_VehiclesView> {
 
 class _HeroHeader extends StatelessWidget {
   final bool refreshing;
+  final VoidCallback onDownloadPdf;
+  final VoidCallback onDownloadExcel;
   final VoidCallback onAdd;
 
-  const _HeroHeader({required this.refreshing, required this.onAdd});
+  const _HeroHeader({
+    required this.refreshing,
+    required this.onDownloadPdf,
+    required this.onDownloadExcel,
+    required this.onAdd,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -229,12 +276,12 @@ class _HeroHeader extends StatelessWidget {
               _HeaderButton(
                 icon: LucideIcons.fileDown,
                 label: 'PDF Report',
-                onTap: () {},
+                onTap: onDownloadPdf,
               ),
               _HeaderButton(
                 icon: LucideIcons.fileSpreadsheet,
                 label: 'Excel Report',
-                onTap: () {},
+                onTap: onDownloadExcel,
               ),
               _HeaderButton(
                 icon: LucideIcons.plus,
@@ -944,6 +991,39 @@ class _ErrorBanner extends StatelessWidget {
                 color: AppColors.red,
                 fontWeight: FontWeight.w700,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionLoader extends StatelessWidget {
+  const _ActionLoader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 22,
+            width: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.4),
+          ),
+          SizedBox(width: 14),
+          Text(
+            'Please wait...',
+            style: TextStyle(
+              color: AppColors.textDark,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ],

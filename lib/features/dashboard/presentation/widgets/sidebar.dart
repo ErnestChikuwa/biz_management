@@ -293,73 +293,72 @@ class _SidebarState extends State<Sidebar> {
                       ],
                     ),
 
-                  if (RoleAccess.canAccessCalendar(user))
-                    SidebarMenuItem(
-                      keyName: 'calendar',
-                      title: 'Calendar',
-                      icon: LucideIcons.calendarDays,
-                      expanded: openedMenuKey == 'calendar',
-                      selectedChildKey: selectedItemKey,
-                      onTap: () => _openMenu('calendar'),
-                      onChildTap: (child) =>
-                          _selectChild(parentKey: 'calendar', child: child),
-                      children: [
-                        SidebarChildItem(
-                          keyName: 'social_events',
-                          title: 'Social Events',
-                          icon: LucideIcons.calendarDays,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const SocialEventsPage(),
+                  SidebarMenuItem(
+                    keyName: 'calendar',
+                    title: 'Calendar',
+                    icon: LucideIcons.calendarDays,
+                    expanded: openedMenuKey == 'calendar',
+                    selectedChildKey: selectedItemKey,
+                    onTap: () => _openMenu('calendar'),
+                    onChildTap: (child) =>
+                        _selectChild(parentKey: 'calendar', child: child),
+                    children: [
+                      SidebarChildItem(
+                        keyName: 'social_events',
+                        title: 'Social Events',
+                        icon: LucideIcons.calendarDays,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SocialEventsPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      SidebarChildItem(
+                        keyName: 'expense_events',
+                        title: 'Expense Events',
+                        icon: LucideIcons.dollarSign,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ExpenseEventsPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      SidebarChildItem(
+                        keyName: 'income_events',
+                        title: 'Income Events',
+                        icon: LucideIcons.trendingUp,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const IncomeEventsPage(),
+                            ),
+                          );
+                        },
+                      ),
+                      SidebarChildItem(
+                        keyName: 'calendar_reports',
+                        title: 'Reports',
+                        icon: LucideIcons.barChart3,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ReportsPage(
+                                module: ReportModules.calendar,
                               ),
-                            );
-                          },
-                        ),
-                        SidebarChildItem(
-                          keyName: 'expense_events',
-                          title: 'Expense Events',
-                          icon: LucideIcons.dollarSign,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const ExpenseEventsPage(),
-                              ),
-                            );
-                          },
-                        ),
-                        SidebarChildItem(
-                          keyName: 'income_events',
-                          title: 'Income Events',
-                          icon: LucideIcons.trendingUp,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const IncomeEventsPage(),
-                              ),
-                            );
-                          },
-                        ),
-                        SidebarChildItem(
-                          keyName: 'calendar_reports',
-                          title: 'Reports',
-                          icon: LucideIcons.barChart3,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const ReportsPage(
-                                  module: ReportModules.calendar,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
 
                   if (RoleAccess.canAccessButchery(user))
                     SidebarMenuItem(
@@ -400,7 +399,7 @@ class _SidebarState extends State<Sidebar> {
                             );
                           },
                         ),
-                        const SidebarChildItem(
+                        /*const SidebarChildItem(
                           keyName: 'sales',
                           title: 'Sales',
                           icon: LucideIcons.shoppingBag,
@@ -409,8 +408,7 @@ class _SidebarState extends State<Sidebar> {
                           keyName: 'stock',
                           title: 'Stock',
                           icon: LucideIcons.box,
-                        ),
-
+                        ),*/
                       ],
                     ),
 
@@ -484,7 +482,7 @@ class _SidebarState extends State<Sidebar> {
                 ],
               ),
             ),
-          )
+          ),
         ],
       ),
     );

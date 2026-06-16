@@ -13,6 +13,11 @@ import '../data/user_remote_data_source.dart';
 import '../data/user_repository.dart';
 import 'user_controller.dart';
 
+import '../../departments/data/department_local_data_source.dart';
+import '../../departments/data/department_remote_data_source.dart';
+import '../../departments/data/department_repository.dart';
+import '../../departments/presentation/department_controller.dart';
+
 class UsersPage extends StatelessWidget {
   const UsersPage({super.key});
 
@@ -20,7 +25,7 @@ class UsersPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final authService = context.read<AuthController>().authService;
 
-    return ChangeNotifierProvider(
+    /*return ChangeNotifierProvider(
       create: (_) => UserController(
         repository: UserRepository(
           remote: UserRemoteDataSource(
@@ -29,6 +34,32 @@ class UsersPage extends StatelessWidget {
           local: UserLocalDataSource(),
         ),
       )..load(),
+      child: const _UsersView(),
+    );*/
+
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => DepartmentController(
+            repository: DepartmentRepository(
+              remote: DepartmentRemoteDataSource(
+                apiClient: ApiClient(authService: authService),
+              ),
+              local: DepartmentLocalDataSource(),
+            ),
+          )..load(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => UserController(
+            repository: UserRepository(
+              remote: UserRemoteDataSource(
+                apiClient: ApiClient(authService: authService),
+              ),
+              local: UserLocalDataSource(),
+            ),
+          )..load(),
+        ),
+      ],
       child: const _UsersView(),
     );
   }
@@ -103,22 +134,30 @@ class _UsersViewState extends State<_UsersView> {
   }
 
   Future<void> _showUserForm(BuildContext context, [UserModel? user]) async {
-    final controller = context.read<UserController>();
+    final userController = context.read<UserController>();
+    final departmentController = context.read<DepartmentController>();
 
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) {
-        return ChangeNotifierProvider.value(
-          value: controller,
+        return MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(
+              value: userController,
+            ),
+            ChangeNotifierProvider.value(
+              value: departmentController,
+            ),
+          ],
           child: _UserFormSheet(user: user),
         );
       },
     );
 
     if (saved == true && context.mounted) {
-      await controller.load();
+      await userController.load();
     }
   }
 
@@ -154,9 +193,9 @@ class _UsersViewState extends State<_UsersView> {
       await controller.deleteUser(user.id);
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 }
@@ -165,10 +204,7 @@ class _HeroHeader extends StatelessWidget {
   final bool refreshing;
   final VoidCallback onAdd;
 
-  const _HeroHeader({
-    required this.refreshing,
-    required this.onAdd,
-  });
+  const _HeroHeader({required this.refreshing, required this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -187,7 +223,9 @@ class _HeroHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                refreshing ? 'Users Management • Syncing...' : 'Users Management',
+                refreshing
+                    ? 'Users Management • Syncing...'
+                    : 'Users Management',
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 28,
@@ -224,7 +262,12 @@ class _HeroHeader extends StatelessWidget {
             );
           }
 
-          return Row(children: [Expanded(child: title), button]);
+          return Row(
+            children: [
+              Expanded(child: title),
+              button,
+            ],
+          );
         },
       ),
     );
@@ -316,28 +359,25 @@ class _UsersCard extends StatelessWidget {
               ),
             )
           else if (isMobile)
-              Column(
-                children: users
-                    .map(
-                      (user) => _MobileUserTile(
-                    user: user,
-                    onEdit: () => onEdit(user),
-                    onDelete: () => onDelete(user),
-                  ),
-                )
-                    .toList(),
-              )
-            else
-              _UsersTable(
-                users: users,
-                onEdit: onEdit,
-                onDelete: onDelete,
-              ),
+            Column(
+              children: users
+                  .map(
+                    (user) => _MobileUserTile(
+                      user: user,
+                      onEdit: () => onEdit(user),
+                      onDelete: () => onDelete(user),
+                    ),
+                  )
+                  .toList(),
+            )
+          else
+            _UsersTable(users: users, onEdit: onEdit, onDelete: onDelete),
         ],
       ),
     );
   }
 }
+
 class _UsersTable extends StatelessWidget {
   final List<UserModel> users;
   final ValueChanged<UserModel> onEdit;
@@ -487,9 +527,10 @@ class _UserFormSheetState extends State<_UserFormSheet> {
   late final TextEditingController idNumberController;
   late final TextEditingController phoneController;
   late final TextEditingController phone2Controller;
-  late final TextEditingController departmentController;
   late final TextEditingController usernameController;
   late final TextEditingController passwordController;
+
+  String? selectedDepartment;
 
   DateTime dateOfBirth = DateTime.now();
   int position = 0;
@@ -507,13 +548,13 @@ class _UserFormSheetState extends State<_UserFormSheet> {
     idNumberController = TextEditingController(text: user?.idNumber ?? '');
     phoneController = TextEditingController(text: user?.phone ?? '');
     phone2Controller = TextEditingController(text: user?.phone2 ?? '');
-    departmentController = TextEditingController(text: user?.department ?? '');
     usernameController = TextEditingController(text: user?.username ?? '');
     passwordController = TextEditingController();
 
     dateOfBirth = user?.dateOfBirth ?? DateTime.now();
     position = user?.position ?? 0;
     isActive = user?.isActive ?? true;
+    selectedDepartment = user?.department;
   }
 
   @override
@@ -523,7 +564,6 @@ class _UserFormSheetState extends State<_UserFormSheet> {
     idNumberController.dispose();
     phoneController.dispose();
     phone2Controller.dispose();
-    departmentController.dispose();
     usernameController.dispose();
     passwordController.dispose();
     super.dispose();
@@ -542,7 +582,7 @@ class _UserFormSheetState extends State<_UserFormSheet> {
       idNumber: idNumberController.text.trim(),
       phone: phoneController.text.trim(),
       phone2: phone2Controller.text.trim(),
-      department: departmentController.text.trim(),
+      department: selectedDepartment ?? '',
       position: position,
       username: usernameController.text.trim(),
       password: passwordController.text.trim(),
@@ -564,9 +604,9 @@ class _UserFormSheetState extends State<_UserFormSheet> {
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     } finally {
       if (mounted) setState(() => saving = false);
     }
@@ -641,10 +681,48 @@ class _UserFormSheetState extends State<_UserFormSheet> {
                   label: 'Phone 2',
                   keyboardType: TextInputType.phone,
                 ),
-                _FormField(
-                  controller: departmentController,
-                  label: 'Department',
-                  requiredField: true,
+                Consumer<DepartmentController>(
+                  builder: (context, deptController, _) {
+                    if (deptController.loading &&
+                        deptController.departments.isEmpty) {
+                      return const Padding(
+                        padding: EdgeInsets.only(bottom: 14),
+                        child: LinearProgressIndicator(),
+                      );
+                    }
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: DropdownButtonFormField<String>(
+                        initialValue: selectedDepartment,
+                        decoration: InputDecoration(
+                          labelText: 'Department',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Department is required';
+                          }
+                          return null;
+                        },
+                        items: deptController.departments
+                            .map(
+                              (department) => DropdownMenuItem<String>(
+                                value: department.departmentName,
+                                child: Text(department.departmentName),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            selectedDepartment = value;
+                          });
+                        },
+                      ),
+                    );
+                  },
                 ),
                 DropdownButtonFormField<int>(
                   initialValue: position,
@@ -657,8 +735,14 @@ class _UserFormSheetState extends State<_UserFormSheet> {
                   items: const [
                     DropdownMenuItem(value: 0, child: Text('Administrator')),
                     DropdownMenuItem(value: 1, child: Text('Driver')),
-                    DropdownMenuItem(value: 2, child: Text('Butchery Management')),
-                    DropdownMenuItem(value: 3, child: Text('RealEstate Management')),
+                    DropdownMenuItem(
+                      value: 2,
+                      child: Text('Butchery Management'),
+                    ),
+                    DropdownMenuItem(
+                      value: 3,
+                      child: Text('RealEstate Management'),
+                    ),
                   ],
                   onChanged: (value) {
                     if (value != null) setState(() => position = value);
@@ -692,13 +776,13 @@ class _UserFormSheetState extends State<_UserFormSheet> {
                     onPressed: saving ? null : _save,
                     icon: saving
                         ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
                         : const Icon(LucideIcons.save),
                     label: Text(saving ? 'Saving...' : 'Save User'),
                     style: ElevatedButton.styleFrom(
@@ -744,17 +828,15 @@ class _FormField extends StatelessWidget {
         keyboardType: keyboardType,
         validator: requiredField
             ? (value) {
-          if (value == null || value.trim().isEmpty) {
-            return '$label is required';
-          }
-          return null;
-        }
+                if (value == null || value.trim().isEmpty) {
+                  return '$label is required';
+                }
+                return null;
+              }
             : null,
         decoration: InputDecoration(
           labelText: label,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
     );
@@ -765,10 +847,7 @@ class _DatePickerTile extends StatelessWidget {
   final DateTime date;
   final ValueChanged<DateTime> onPick;
 
-  const _DatePickerTile({
-    required this.date,
-    required this.onPick,
-  });
+  const _DatePickerTile({required this.date, required this.onPick});
 
   @override
   Widget build(BuildContext context) {
@@ -789,9 +868,7 @@ class _DatePickerTile extends StatelessWidget {
         child: InputDecorator(
           decoration: InputDecoration(
             labelText: 'Date of Birth',
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           ),
           child: Text(DateFormat('dd/MM/yyyy').format(date)),
         ),
