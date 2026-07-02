@@ -71,12 +71,12 @@ class UserController extends ChangeNotifier {
     }
   }
 
-  Future<void> deleteUser(int id) async {
+  Future<void> deleteUser(int id, String deletedBy) async {
     deleting = true;
     notifyListeners();
 
     try {
-      await repository.deleteUser(id);
+      await repository.deleteUser(id, deletedBy);
       users = await repository.refreshUsers();
     } finally {
       deleting = false;

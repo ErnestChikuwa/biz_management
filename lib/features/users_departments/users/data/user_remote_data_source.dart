@@ -45,8 +45,11 @@ class UserRemoteDataSource {
     );
   }
 
-  Future<void> deleteUser(int id) async {
-    await apiClient.dio.delete('/Users/$id/delete');
+  Future<void> deleteUser(int id, String deletedBy) async {
+    await apiClient.dio.delete(
+      '/Users/$id/delete',
+      queryParameters: {'deletedBy': deletedBy},
+    );
   }
 
   Future<void> changePassword({

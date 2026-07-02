@@ -50,12 +50,12 @@ class UserRepository {
     await local.saveUsers(await remote.loadUsers());
   }
 
-  Future<void> deleteUser(int id) async {
+  Future<void> deleteUser(int id, String deletedBy) async {
     if (!await hasInternet) {
       throw Exception('You are offline. Deleting a user requires internet.');
     }
 
-    await remote.deleteUser(id);
+    await remote.deleteUser(id, deletedBy);
     await local.saveUsers(await remote.loadUsers());
   }
 

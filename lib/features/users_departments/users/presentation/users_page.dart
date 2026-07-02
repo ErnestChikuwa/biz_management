@@ -163,6 +163,7 @@ class _UsersViewState extends State<_UsersView> {
 
   Future<void> _confirmDelete(BuildContext context, UserModel user) async {
     final controller = context.read<UserController>();
+    final deletedBy = context.read<AuthController>().user!.username;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -190,7 +191,7 @@ class _UsersViewState extends State<_UsersView> {
     if (confirmed != true) return;
 
     try {
-      await controller.deleteUser(user.id);
+      await controller.deleteUser(user.id, deletedBy);
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(
